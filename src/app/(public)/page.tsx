@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { AvailabilityNote, EmptyState, LinkCard, SectionHeading } from "@/components/public/page-elements";
@@ -15,31 +16,40 @@ export default function HomePage() {
   return (
     <>
       <div className="container-page pt-6 sm:pt-8">
-        <section className="relative isolate overflow-hidden rounded-2xl bg-primary px-6 py-12 text-white sm:px-10 sm:py-16 lg:px-16 lg:py-[76px]">
-          <div className="absolute -right-28 -top-36 -z-10 size-[440px] rounded-full border-[1px] border-white/10 sm:size-[540px]" aria-hidden="true" />
-          <div className="absolute -right-12 top-1/2 -z-10 hidden size-72 -translate-y-1/2 rounded-full border-[48px] border-white/[0.04] lg:block" aria-hidden="true" />
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
-              <ShieldCheck size={15} aria-hidden="true" /> Portal informasi desa
-            </p>
-            <h1 className="font-heading mt-6 max-w-2xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">
-              Selamat Datang di Desa Dirgahayu
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-              Mengenal lebih dekat pemerintahan, masyarakat, dan potensi Desa Dirgahayu.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="#tentang" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-sage">
-                Jelajahi Desa <ArrowDown size={16} aria-hidden="true" />
-              </Link>
-              <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-                Profil Desa
-              </Link>
+        <section className="relative isolate flex min-h-[520px] items-end overflow-hidden rounded-2xl bg-primary text-white sm:min-h-[580px] lg:min-h-[640px]">
+          <Image
+            src="/images/IMG_0014.JPG.jpeg"
+            alt="Pemandangan Desa Dirgahayu dengan hamparan sawah dan perbukitan di kejauhan"
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="-z-20 object-cover object-center"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10291e]/95 via-[#10291e]/45 to-[#10291e]/10" aria-hidden="true" />
+          <div className="w-full px-6 pb-8 pt-24 sm:px-10 sm:pb-12 lg:px-16 lg:pb-14">
+            <div className="max-w-3xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+                <ShieldCheck size={15} aria-hidden="true" /> Portal informasi desa
+              </p>
+              <h1 className="font-heading mt-6 max-w-2xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">
+                Selamat Datang di Desa Dirgahayu
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+                Mengenal lebih dekat pemerintahan, masyarakat, dan potensi Desa Dirgahayu.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="#tentang" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-sage">
+                  Jelajahi Desa <ArrowDown size={16} aria-hidden="true" />
+                </Link>
+                <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                  Profil Desa
+                </Link>
+              </div>
+              <p className="mt-7 flex items-center gap-2 text-sm text-white/65">
+                <MapPin size={16} className="text-accent" aria-hidden="true" />
+                Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
+              </p>
             </div>
-            <p className="mt-7 flex items-center gap-2 text-sm text-white/65">
-              <MapPin size={16} className="text-accent" aria-hidden="true" />
-              Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
-            </p>
           </div>
         </section>
       </div>
