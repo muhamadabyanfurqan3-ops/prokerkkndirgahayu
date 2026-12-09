@@ -7,11 +7,11 @@ const plusJakarta = localFont({ src: "./fonts/plus-jakarta-sans-latin.woff2", va
 
 export const metadata: Metadata = {
   title: {
-    default: "Website Resmi Desa Dirgahayu | Kecamatan Kadipaten",
+    default: "Website Resmi Desa Dirgahayu | Kecamatan Kadipaten, Kabupaten Tasikmalaya",
     template: "%s | Desa Dirgahayu",
   },
   description:
-    "Portal informasi resmi Desa Dirgahayu, Kecamatan Kadipaten, Jawa Barat.",
+    "Portal informasi resmi Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

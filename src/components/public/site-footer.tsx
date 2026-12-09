@@ -29,7 +29,7 @@ export function SiteFooter() {
           <h2 className="font-heading text-sm font-semibold">Lokasi administratif</h2>
           <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-white/75">
             <MapPin size={17} className="mt-1 shrink-0 text-accent" aria-hidden="true" />
-            <span>Desa Dirgahayu, Kecamatan Kadipaten, Jawa Barat</span>
+            <span>Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat</span>
           </p>
         </div>
       </div>

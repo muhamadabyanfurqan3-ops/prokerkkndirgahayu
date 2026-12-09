@@ -22,7 +22,7 @@ export default function HomePage() {
           </div>
           <div className="mt-7 flex items-center gap-2 text-sm text-muted">
             <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-            Kecamatan Kadipaten, Jawa Barat
+            Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
           </div>
         </div>
       </section>
