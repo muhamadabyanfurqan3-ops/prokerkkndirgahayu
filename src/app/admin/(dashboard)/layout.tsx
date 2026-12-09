@@ -1,18 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, LayoutDashboard, Map, Settings2, Store, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
 import { requireAdmin } from "@/lib/admin/authorization";
 import { signOutAction } from "@/app/admin/actions";
-
-const adminLinks = [
-  { label: "Ringkasan", href: "/admin", icon: LayoutDashboard },
-  { label: "Profil Desa", href: "/admin/profil", icon: FileText },
-  { label: "Pemerintahan", href: "/admin/pemerintahan", icon: Users },
-  { label: "Wilayah", href: "/admin/dusun", icon: Map },
-  { label: "UMKM", href: "/admin/umkm", icon: Store },
-  { label: "Pengaturan", href: "/admin/pengaturan", icon: Settings2 },
-];
+import { AdminNavigation } from "./components/admin-navigation";
 
 const roleLabels = { super_admin: "Super Admin", admin_desa: "Admin Desa", editor: "Editor" } as const;
 
@@ -26,13 +18,7 @@ export default async function AdminDashboardLayout({ children }: Readonly<{ chil
           <Link href="/admin" aria-label="Dashboard Desa Dirgahayu"><VillageBrand /></Link>
         </div>
         <div className="px-5 pt-6"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Area pengelolaan</p></div>
-        <nav aria-label="Navigasi dashboard" className="flex gap-1 overflow-x-auto px-3 py-3 lg:flex-col lg:overflow-visible">
-          {adminLinks.map(({ label, href, icon: Icon }, index) => (
-            <Link key={href} href={href} aria-current={index === 0 ? "page" : undefined} className={`flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${index === 0 ? "bg-sage text-primary" : "text-muted hover:bg-background hover:text-ink"}`}>
-              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
-            </Link>
-          ))}
-        </nav>
+        <AdminNavigation role={profile.role} assignedModules={profile.assigned_modules} />
         <div className="mt-auto hidden border-t border-border p-4 lg:block">
           <Link href="/" className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background hover:text-primary"><ArrowLeft size={16} aria-hidden="true" />Lihat website publik</Link>
         </div>

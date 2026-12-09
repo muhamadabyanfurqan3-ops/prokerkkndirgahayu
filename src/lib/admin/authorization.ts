@@ -2,6 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { canManageModule, type AdminModule } from "@/lib/admin/modules";
 
 export async function getAdminSession() {
   try {
@@ -24,6 +25,11 @@ export async function getAdminSession() {
   }
 }
 
+export async function canAccessAdminModule(module: AdminModule) {
+  const session = await getAdminSession();
+  return Boolean(session && canManageModule(session.profile, module));
+}
+
 export async function requireAdmin() {
   try {
     const session = await getAdminSession();
@@ -34,3 +40,5 @@ export async function requireAdmin() {
 
   redirect("/admin/login?reason=access");
 }
+
+export { canManageModule } from "@/lib/admin/modules";

@@ -20,8 +20,8 @@ Phase 3 uses Supabase Auth with cookie-based sessions, PostgreSQL migrations, RL
    This rebuilds the local Supabase database from `supabase/migrations` and `supabase/seed.sql`.
 
 4. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` using the API URL and publishable key printed by `supabase start`.
-5. In the local Supabase Studio, create an Auth user. Public sign-up is disabled.
-   With email confirmations enabled, open the local Inbucket inbox at `http://127.0.0.1:54324` and follow the confirmation link before signing in.
+5. Open the local Supabase Studio at `http://127.0.0.1:55423` and create an Auth user. Public sign-up is disabled.
+   With email confirmations enabled, open the local email inbox at `http://127.0.0.1:55424` and follow the confirmation link before signing in.
 6. In the SQL editor, add that existing Auth user to `admin_profiles` as the first super admin. Replace the two example values:
 
    ```sql
@@ -41,7 +41,7 @@ Phase 3 uses Supabase Auth with cookie-based sessions, PostgreSQL migrations, RL
    npm.cmd run dev
    ```
 
-The local Auth URL is configured for `http://127.0.0.1:3000` and `http://localhost:3000` in `supabase/config.toml`.
+The local Auth URL is configured for `http://127.0.0.1:3000` and `http://localhost:3000` in `supabase/config.toml`. Supabase local services use alternate host ports (`55421`–`55432`) because the default Supabase ports fall inside a Windows excluded-port range on this development machine.
 
 ## Database workflow
 
