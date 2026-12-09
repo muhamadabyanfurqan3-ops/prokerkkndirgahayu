@@ -1,31 +1,127 @@
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
+import { AvailabilityNote, EmptyState, LinkCard, SectionHeading } from "@/components/public/page-elements";
+import { DusunDirectory } from "@/components/public/dusun-directory";
+import { VillageLeaderCard } from "@/components/public/village-leadership";
+import { dusuns } from "@/data/village";
+
+export const metadata: Metadata = {
+  title: "Beranda",
+  description: "Portal informasi Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.",
+};
 
 export default function HomePage() {
   return (
-    <div className="container-page py-14 sm:py-20 lg:py-28">
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-surface px-6 py-12 shadow-[0_18px_60px_-44px_rgba(23,75,53,0.38)] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
-        <div className="absolute -right-16 -top-20 size-72 rounded-full border-[36px] border-sage/70" aria-hidden="true" />
-        <div className="absolute -right-7 top-20 hidden h-48 w-48 rounded-full bg-sage/60 lg:block" aria-hidden="true" />
-        <div className="relative max-w-3xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold tracking-wide text-primary">
-            <ShieldCheck size={15} aria-hidden="true" /> PORTAL INFORMASI DESA
-          </p>
-          <h1 className="font-heading mt-6 max-w-2xl text-4xl font-semibold leading-[1.14] tracking-[-0.045em] text-primary sm:text-5xl lg:text-[56px]">
-            Selamat Datang di Desa Dirgahayu
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-            Mengenal lebih dekat pemerintahan, masyarakat, dan potensi Desa Dirgahayu.
-          </p>
-          <div className="mt-8 inline-flex items-center gap-2 rounded-lg bg-sage px-4 py-3 text-sm font-medium text-primary">
-            Portal sedang disiapkan. Informasi desa akan diterbitkan setelah terverifikasi.
-            <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+    <>
+      <div className="container-page pt-6 sm:pt-8">
+        <section className="relative isolate overflow-hidden rounded-2xl bg-primary px-6 py-12 text-white sm:px-10 sm:py-16 lg:px-16 lg:py-[76px]">
+          <div className="absolute -right-28 -top-36 -z-10 size-[440px] rounded-full border-[1px] border-white/10 sm:size-[540px]" aria-hidden="true" />
+          <div className="absolute -right-12 top-1/2 -z-10 hidden size-72 -translate-y-1/2 rounded-full border-[48px] border-white/[0.04] lg:block" aria-hidden="true" />
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+              <ShieldCheck size={15} aria-hidden="true" /> Portal informasi desa
+            </p>
+            <h1 className="font-heading mt-6 max-w-2xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">
+              Selamat Datang di Desa Dirgahayu
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+              Mengenal lebih dekat pemerintahan, masyarakat, dan potensi Desa Dirgahayu.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="#tentang" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-sage">
+                Jelajahi Desa <ArrowDown size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                Profil Desa
+              </Link>
+            </div>
+            <p className="mt-7 flex items-center gap-2 text-sm text-white/65">
+              <MapPin size={16} className="text-accent" aria-hidden="true" />
+              Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
+            </p>
           </div>
-          <div className="mt-7 flex items-center gap-2 text-sm text-muted">
-            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-            Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
+        </section>
+      </div>
+
+      <section id="tentang" className="container-page scroll-mt-8 py-14 sm:py-20">
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div>
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-secondary">Tentang desa</p>
+            <h2 className="font-heading max-w-lg text-3xl font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-4xl">Satu ruang informasi untuk warga dan masyarakat</h2>
+          </div>
+          <div className="lg:pt-2">
+            <p className="text-base leading-7 text-muted">Website ini disiapkan sebagai pusat informasi tentang Desa Dirgahayu, mulai dari profil dan pemerintahan hingga potensi wilayah dan kegiatan masyarakat.</p>
+            <p className="mt-4 text-sm leading-6 text-muted">Informasi akan dimuat setelah dikumpulkan dan diverifikasi bersama pemerintah desa.</p>
+            <Link href="/profil" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-hover">Jelajahi profil desa<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
-    </div>
+
+      <section className="bg-surface py-14 sm:py-16">
+        <div className="container-page">
+          <SectionHeading eyebrow="Data desa" title="Sekilas Desa Dirgahayu" description="Angka publik hanya akan ditampilkan setelah diverifikasi dari sumber resmi." />
+          <div className="mb-5 rounded-xl border border-border bg-white p-5 sm:p-6">
+            <p className="font-heading text-4xl font-semibold tracking-[-0.04em] text-primary">{dusuns.length}</p>
+            <p className="mt-1 text-sm font-medium text-ink">Dusun</p>
+          </div>
+          <EmptyState title="Statistik lainnya belum tersedia" description="Data jumlah penduduk, rumah tangga, kelompok tani, dan UMKM belum tersedia untuk dipublikasikan." />
+        </div>
+      </section>
+
+      <section className="container-page py-14 sm:py-16">
+        <SectionHeading eyebrow="Pemerintahan" title="Pemerintahan Desa" description="Kenali susunan pemerintahan dan perangkat Desa Dirgahayu." action={{ label: "Lihat pemerintahan", href: "/pemerintahan" }} />
+        <div className="max-w-xl"><VillageLeaderCard /></div>
+      </section>
+
+      <section className="bg-sage/55 py-14 sm:py-16">
+        <div className="container-page">
+          <SectionHeading eyebrow="Wilayah desa" title="Wilayah & Dusun" description="Enam dusun di Desa Dirgahayu." action={{ label: "Jelajahi wilayah", href: "/wilayah" }} />
+          <DusunDirectory />
+        </div>
+      </section>
+
+      <section className="container-page py-14 sm:py-16">
+        <SectionHeading eyebrow="Potensi desa" title="Pertanian & Kelompok Tani" description="Dokumentasi pertanian disiapkan untuk mengenalkan kelompok tani dan komoditas desa." action={{ label: "Lihat informasi pertanian", href: "/pertanian" }} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <LinkCard eyebrow="Pertanian" title="Kelompok Tani" description="Informasi kelompok, dusun, dan pengurus akan dimuat setelah mendapat data terverifikasi." href="/pertanian/kelompok-tani" />
+          <LinkCard eyebrow="Pertanian" title="Komoditas" description="Informasi komoditas akan diterbitkan setelah dikonfirmasi bersama kelompok terkait." href="/pertanian/komoditas" />
+        </div>
+      </section>
+
+      <section className="bg-surface py-14 sm:py-16">
+        <div className="container-page">
+          <SectionHeading eyebrow="Usaha lokal" title="UMKM Desa" description="Direktori usaha lokal akan membantu masyarakat menemukan dan mengenal produk desa." action={{ label: "Jelajahi UMKM", href: "/umkm" }} />
+          <EmptyState title="Direktori UMKM belum tersedia" description="Nama usaha, kategori, produk, dan informasi kontak hanya dimuat dengan persetujuan pemilik." />
+        </div>
+      </section>
+
+      <section className="container-page py-14 sm:py-16">
+        <SectionHeading eyebrow="Kabar desa" title="Berita & Pengumuman" description="Informasi terbaru dari pemerintah dan masyarakat Desa Dirgahayu." action={{ label: "Lihat semua informasi", href: "/berita" }} />
+        <EmptyState title="Belum ada berita untuk ditampilkan" description="Berita dan pengumuman akan muncul di sini setelah disiapkan dan disetujui untuk publikasi." />
+      </section>
+
+      <section className="bg-sage/55 py-14 sm:py-16">
+        <div className="container-page">
+          <SectionHeading eyebrow="Dokumentasi" title="Galeri Desa" description="Foto kegiatan dan dokumentasi desa akan ditampilkan dengan izin publikasi yang sesuai." action={{ label: "Buka galeri", href: "/galeri" }} />
+          <EmptyState title="Belum ada foto yang dipublikasikan" description="Galeri akan diisi dengan dokumentasi Desa Dirgahayu yang telah diverifikasi dan disetujui untuk ditampilkan." />
+        </div>
+      </section>
+
+      <section className="container-page py-14 sm:py-16">
+        <SectionHeading eyebrow="Lokasi" title="Temukan Desa Dirgahayu" />
+        <div className="rounded-xl border border-border bg-surface p-5 sm:p-7">
+          <div className="flex items-start gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-sage text-primary"><MapPin size={20} aria-hidden="true" /></span>
+            <div>
+              <h3 className="font-heading font-semibold text-ink">Desa Dirgahayu</h3>
+              <p className="mt-1 text-sm leading-6 text-muted">Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat</p>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Peta dan petunjuk lokasi akan ditambahkan setelah titik koordinat resmi desa dikonfirmasi.</p>
+            </div>
+          </div>
+          <AvailabilityNote>Alamat kantor, jam pelayanan, dan kanal kontak resmi belum tersedia untuk ditampilkan.</AvailabilityNote>
+        </div>
+      </section>
+    </>
   );
 }

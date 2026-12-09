@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
@@ -17,6 +18,11 @@ const navigation = [
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  function isActive(href: string) {
+    return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   return (
     <header className="relative z-20 border-b border-border bg-surface">
@@ -26,12 +32,12 @@ export function SiteNav() {
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
-          {navigation.map((item, index) => (
+          {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={index === 0 ? "page" : undefined}
-              className={`rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${index === 0 ? "text-primary" : "text-ink/80"}`}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "text-primary" : "text-ink/80"}`}
             >
               {item.label}
             </Link>
@@ -53,13 +59,13 @@ export function SiteNav() {
       {open && (
         <nav id="mobile-navigation" aria-label="Navigasi utama" className="border-t border-border bg-surface px-5 py-3 lg:hidden">
           <div className="mx-auto flex max-w-[1200px] flex-col">
-            {navigation.map((item, index) => (
+            {navigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={index === 0 ? "page" : undefined}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`min-h-12 content-center rounded-lg px-3 text-sm font-medium ${index === 0 ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
+                className={`min-h-12 content-center rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
               >
                 {item.label}
               </Link>

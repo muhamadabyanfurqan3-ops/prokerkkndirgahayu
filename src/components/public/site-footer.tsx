@@ -6,7 +6,11 @@ const links = [
   { label: "Profil Desa", href: "/profil" },
   { label: "Pemerintahan", href: "/pemerintahan" },
   { label: "Wilayah", href: "/wilayah" },
-  { label: "Informasi", href: "/berita" },
+  { label: "Pertanian", href: "/pertanian" },
+  { label: "UMKM", href: "/umkm" },
+  { label: "Berita & informasi", href: "/berita" },
+  { label: "Galeri", href: "/galeri" },
+  { label: "Kontak", href: "/kontak" },
 ];
 
 export function SiteFooter() {
