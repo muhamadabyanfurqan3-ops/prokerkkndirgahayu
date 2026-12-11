@@ -7,7 +7,7 @@ export function VillageBrand({ compact = false, inverse = false }: VillageBrandP
     <span className={`flex min-w-0 items-center gap-3 ${inverse ? "text-white" : "text-ink"}`}>
       <span className="flex h-[54px] w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-0.5 shadow-sm">
         <Image
-          src="/images/logo-pemkab-tasikmalaya.jpg"
+          src="/images/logo-pemkab-tasikmalaya-no-background.png"
           alt="Lambang Kabupaten Tasikmalaya"
           width={590}
           height={800}

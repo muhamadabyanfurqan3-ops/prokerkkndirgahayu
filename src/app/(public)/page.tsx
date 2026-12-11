@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
-import { AvailabilityNote, EmptyState, LinkCard, SectionHeading } from "@/components/public/page-elements";
+import { AvailabilityNote, EmptyState, SectionHeading } from "@/components/public/page-elements";
 import { DusunDirectory } from "@/components/public/dusun-directory";
 import { VillageLeaderCard } from "@/components/public/village-leadership";
 import { dusuns } from "@/data/village";
@@ -38,7 +38,7 @@ export default function HomePage() {
                 Mengenal lebih dekat pemerintahan, masyarakat, dan potensi Desa Dirgahayu.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="#tentang" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-primary transition-colors hover:bg-sage">
+                <Link href="#tentang" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/20 bg-primary-hover px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary">
                   Jelajahi Desa <ArrowDown size={16} aria-hidden="true" />
                 </Link>
                 <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
@@ -85,24 +85,9 @@ export default function HomePage() {
       </section>
 
       <section className="bg-sage/55 py-14 sm:py-16">
-        <div className="container-page">
+        <div className="container-page relative">
           <SectionHeading eyebrow="Wilayah desa" title="Wilayah & Dusun" description="Enam dusun di Desa Dirgahayu." action={{ label: "Jelajahi wilayah", href: "/wilayah" }} />
           <DusunDirectory />
-        </div>
-      </section>
-
-      <section className="container-page py-14 sm:py-16">
-        <SectionHeading eyebrow="Potensi desa" title="Pertanian & Kelompok Tani" description="Dokumentasi pertanian disiapkan untuk mengenalkan kelompok tani dan komoditas desa." action={{ label: "Lihat informasi pertanian", href: "/pertanian" }} />
-        <div className="grid gap-4 md:grid-cols-2">
-          <LinkCard eyebrow="Pertanian" title="Kelompok Tani" description="Informasi kelompok, dusun, dan pengurus akan dimuat setelah mendapat data terverifikasi." href="/pertanian/kelompok-tani" />
-          <LinkCard eyebrow="Pertanian" title="Komoditas" description="Informasi komoditas akan diterbitkan setelah dikonfirmasi bersama kelompok terkait." href="/pertanian/komoditas" />
-        </div>
-      </section>
-
-      <section className="bg-surface py-14 sm:py-16">
-        <div className="container-page">
-          <SectionHeading eyebrow="Usaha lokal" title="UMKM Desa" description="Direktori usaha lokal akan membantu masyarakat menemukan dan mengenal produk desa." action={{ label: "Jelajahi UMKM", href: "/umkm" }} />
-          <EmptyState title="Direktori UMKM belum tersedia" description="Nama usaha, kategori, produk, dan informasi kontak hanya dimuat dengan persetujuan pemilik." />
         </div>
       </section>
 
