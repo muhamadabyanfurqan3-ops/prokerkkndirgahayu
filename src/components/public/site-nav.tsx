@@ -25,7 +25,7 @@ export function SiteNav() {
   }
 
   return (
-    <header className="relative z-20 border-b border-border bg-surface">
+    <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur-sm">
       <div className="container-page flex min-h-[76px] items-center justify-between gap-4">
         <Link href="/" aria-label="Desa Dirgahayu, beranda" onClick={() => setOpen(false)}>
           <VillageBrand />
