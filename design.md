@@ -51,10 +51,12 @@ Use the following technology stack unless an existing project constraint require
 | Next.js (App Router) | Frontend framework |
 | TypeScript | Programming language |
 | Tailwind CSS | Styling |
-| Supabase | Backend services |
 | PostgreSQL | Relational database |
-| Supabase Auth | Authentication |
-| Supabase Storage | Image and document storage |
+| Prisma ORM | Database access and migrations |
+| Auth.js | Authentication and session management |
+| Cloudflare R2 | Production image and document storage |
+| Local filesystem | Development file storage |
+| Next.js Server Actions and Route Handlers | Backend operations |
 | React Hook Form | Form management |
 | Zod | Input validation |
 | Lucide React | Icons |
@@ -69,9 +71,9 @@ Use the following technology stack unless an existing project constraint require
 - Use reusable components.
 - Keep business logic separate from presentation.
 - Use server-side authorization for administrative operations.
-- Never expose Supabase service-role credentials in client-side code.
+- Never expose database credentials, Auth.js secrets, or R2 credentials in client-side code.
 - Use environment variables for all secrets.
-- Implement Supabase Row Level Security (RLS).
+- Enforce authentication and role-based authorization in server-side data operations.
 - Avoid unnecessary dependencies.
 - Follow consistent naming conventions.
 
@@ -700,9 +702,14 @@ umkm
 news
 news_categories
 galleries
-admin_profiles
+admin_users
 site_settings
+announcements
+village_potentials
+public_services
 ```
+
+Use Prisma models as the application schema and version schema changes with Prisma migrations. Public queries must return only published records. Administrative queries and mutations must verify the Auth.js session, account status, role, and module permissions on the server. Do not rely on client-side checks for access control.
 
 ### Main Relationships
 
@@ -837,14 +844,15 @@ Suggested description:
 
 Security is mandatory.
 
-- Use Supabase Auth for administrator authentication.
-- Enable RLS on all relevant tables.
+- Use Auth.js for administrator authentication and session management.
+- Store admin credentials as strong password hashes in PostgreSQL; do not provide public registration.
+- Enforce role and module permissions in Server Actions and Route Handlers before every protected operation.
 - Restrict public reads to published content.
 - Restrict write operations to authorized roles.
 - Validate all input using Zod.
 - Validate uploaded file types and sizes.
 - Protect administrative routes.
-- Keep service-role credentials server-side only.
+- Keep PostgreSQL, Auth.js, and R2 secrets server-side only.
 - Never commit `.env.local`.
 - Use HTTPS in production.
 - Implement database backups.
@@ -929,11 +937,11 @@ Follow this order:
 - Contact.
 
 **Phase 3 — Backend**
-- Supabase configuration.
-- Database migrations.
-- Authentication.
-- RLS.
-- Storage.
+- PostgreSQL and Prisma configuration.
+- Prisma schema and database migrations.
+- Auth.js authentication and role-based authorization.
+- Local development storage and Cloudflare R2 production storage.
+- Server Actions and Route Handlers.
 
 **Phase 4 — CMS**
 - Dashboard.
@@ -979,7 +987,7 @@ The project is considered ready for initial production when:
 - [ ] Role permissions work.
 - [ ] CRUD functionality works.
 - [ ] Image uploads work securely.
-- [ ] RLS policies are tested.
+- [ ] Server-side role and module permissions are verified.
 - [ ] Responsive layouts work.
 - [ ] SEO metadata is implemented.
 - [ ] No fabricated production data remains.
