@@ -1,25 +1,28 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { canManageModule, type AdminModule } from "@/lib/admin/modules";
 
 export async function getAdminSession() {
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.getClaims();
-    const userId = data?.claims?.sub;
+    const session = await auth();
+    const userId = session?.user?.id;
+    if (!userId) return null;
 
-    if (error || typeof userId !== "string") return null;
-
-    const { data: profile, error: profileError } = await supabase
-      .from("admin_profiles")
-      .select("user_id, full_name, role, assigned_modules, is_active")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (profileError || !profile?.is_active) return null;
-    return { userId, profile };
+    const user = await prisma.adminUser.findUnique({ where: { id: userId } });
+    if (!user?.isActive) return null;
+    return {
+      userId,
+      profile: {
+        user_id: user.id,
+        full_name: user.fullName,
+        role: user.role,
+        assigned_modules: user.assignedModules,
+        is_active: user.isActive,
+      },
+    };
   } catch {
     return null;
   }

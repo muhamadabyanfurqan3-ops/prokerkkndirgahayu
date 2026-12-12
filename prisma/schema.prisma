@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ContentStatus {
+  draft
+  published
+  archived
+}
+
+enum AdminRole {
+  super_admin
+  admin_desa
+  editor
+}
+
+model AdminUser {
+  id             String    @id @default(uuid()) @db.Uuid
+  email          String    @unique @db.VarChar(254)
+  passwordHash   String    @map("password_hash")
+  fullName       String?   @map("full_name")
+  role           AdminRole @default(editor)
+  assignedModules String[] @default([]) @map("assigned_modules")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_users")
+}
+
+model VillageProfile {
+  id                String        @id @default(uuid()) @db.Uuid
+  profileKey        String        @unique @default("main") @map("profile_key")
+  villageName       String        @default("Desa Dirgahayu") @map("village_name")
+  history           String?
+  nameOrigin        String?       @map("name_origin")
+  vision            String?
+  mission           String[]      @default([])
+  areaHectares      Decimal?      @map("area_hectares") @db.Decimal(12, 2)
+  boundaries        Json          @default("{}")
+  populationTotal   Int?          @map("population_total")
+  householdsTotal   Int?          @map("households_total")
+  officeAddress     String?       @map("office_address")
+  officePhone       String?       @map("office_phone")
+  officialWhatsapp  String?       @map("official_whatsapp")
+  officeHours       String?       @map("office_hours")
+  mapUrl            String?       @map("map_url")
+  latitude          Decimal?      @db.Decimal(9, 6)
+  longitude         Decimal?      @db.Decimal(9, 6)
+  heroImagePath     String?       @map("hero_image_path")
+  status            ContentStatus @default(draft)
+  publishedAt       DateTime?     @map("published_at") @db.Timestamptz
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy         String?       @map("created_by") @db.Uuid
+  updatedBy         String?       @map("updated_by") @db.Uuid
+
+  @@map("village_profile")
+}
+
+model Official {
+  id                String        @id @default(uuid()) @db.Uuid
+  slug              String        @unique
+  fullName          String        @map("full_name")
+  positionTitle     String        @map("position_title")
+  responsibilities  String?
+  termStart         DateTime?     @map("term_start") @db.Date
+  termEnd           DateTime?     @map("term_end") @db.Date
+  dusunId           String?       @map("dusun_id") @db.Uuid
+  photoPath         String?       @map("photo_path")
+  status            ContentStatus @default(draft)
+  publishedAt       DateTime?     @map("published_at") @db.Timestamptz
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy         String?       @map("created_by") @db.Uuid
+  updatedBy         String?       @map("updated_by") @db.Uuid
+
+  dusun             Dusun?        @relation(fields: [dusunId], references: [id], onDelete: SetNull)
+
+  @@map("officials")
+}
+
+model News {
+  id              String        @id @default(uuid()) @db.Uuid
+  slug            String        @unique
+  title           String
+  excerpt         String?
+  content         String
+  categoryId      String?       @map("category_id") @db.Uuid
+  authorName      String?       @map("author_name")
+  featuredImagePath String?     @map("featured_image_path")
+  status          ContentStatus @default(draft)
+  publishedAt     DateTime?     @map("published_at") @db.Timestamptz
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  authorId        String?       @map("author_id") @db.Uuid
+  createdBy       String?       @map("created_by") @db.Uuid
+  updatedBy       String?       @map("updated_by") @db.Uuid
+
+  categoryRelation NewsCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([status, publishedAt])
+  @@map("news")
+}
+
+model Announcement {
+  id          String        @id @default(uuid()) @db.Uuid
+  slug        String        @unique
+  title       String
+  summary     String?
+  content     String
+  attachmentPath String?    @map("attachment_path")
+  status      ContentStatus @default(draft)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy   String?       @map("created_by") @db.Uuid
+  updatedBy   String?       @map("updated_by") @db.Uuid
+
+  @@index([status, publishedAt])
+  @@map("announcements")
+}
+
+model VillagePotential {
+  id          String        @id @default(uuid()) @db.Uuid
+  slug        String        @unique
+  title       String
+  category    String
+  description String?
+  imagePath   String?       @map("image_path")
+  status      ContentStatus @default(draft)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy   String?       @map("created_by") @db.Uuid
+  updatedBy   String?       @map("updated_by") @db.Uuid
+
+  @@index([category, status])
+  @@map("village_potentials")
+}
+
+model PublicService {
+  id          String        @id @default(uuid()) @db.Uuid
+  slug        String        @unique
+  title       String
+  description String?
+  requirements String[]     @default([])
+  procedure   String?
+  schedule    String?
+  status      ContentStatus @default(draft)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy   String?       @map("created_by") @db.Uuid
+  updatedBy   String?       @map("updated_by") @db.Uuid
+
+  @@map("public_services")
+}
+
+model Dusun {
+  id           String        @id @default(uuid()) @db.Uuid
+  slug         String        @unique
+  name         String
+  description  String?
+  headName     String?       @map("head_name")
+  geography    String?
+  latitude     Decimal?      @db.Decimal(9, 6)
+  longitude    Decimal?      @db.Decimal(9, 6)
+  imagePath    String?       @map("image_path")
+  status       ContentStatus @default(draft)
+  publishedAt  DateTime?     @map("published_at") @db.Timestamptz
+  createdBy    String?       @map("created_by") @db.Uuid
+  updatedBy    String?       @map("updated_by") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  officials    Official[]
+  farmerGroups FarmerGroup[]
+  businesses   Umkm[]
+
+  @@map("dusuns")
+}
+
+model FarmerGroup {
+  id          String        @id @default(uuid()) @db.Uuid
+  slug        String        @unique
+  name        String
+  dusunId     String?       @map("dusun_id") @db.Uuid
+  leaderName  String?       @map("leader_name")
+  description String?
+  photoPath   String?       @map("photo_path")
+  status      ContentStatus @default(draft)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdBy   String?       @map("created_by") @db.Uuid
+  updatedBy   String?       @map("updated_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  dusun       Dusun?        @relation(fields: [dusunId], references: [id], onDelete: SetNull)
+  contacts    FarmerGroupContact[]
+  commodities FarmerGroupCommodity[]
+
+  @@map("farmer_groups")
+}
+
+model FarmerGroupContact {
+  id                 String   @id @default(uuid()) @db.Uuid
+  farmerGroupId      String   @map("farmer_group_id") @db.Uuid
+  contactType        String   @map("contact_type")
+  contactValue       String   @map("contact_value")
+  publicationApproved Boolean @default(false) @map("publication_approved")
+  approvedBy         String?  @map("approved_by") @db.Uuid
+  approvedAt         DateTime? @map("approved_at") @db.Timestamptz
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  farmerGroup        FarmerGroup @relation(fields: [farmerGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([farmerGroupId, contactType])
+  @@map("farmer_group_contacts")
+}
+
+model Commodity {
+  id                    String        @id @default(uuid()) @db.Uuid
+  slug                  String        @unique
+  name                  String
+  category              String?
+  description           String?
+  productionInformation String?       @map("production_information")
+  photoPath             String?       @map("photo_path")
+  status                ContentStatus @default(draft)
+  publishedAt           DateTime?     @map("published_at") @db.Timestamptz
+  createdBy             String?       @map("created_by") @db.Uuid
+  updatedBy             String?       @map("updated_by") @db.Uuid
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  groups                FarmerGroupCommodity[]
+
+  @@map("commodities")
+}
+
+model FarmerGroupCommodity {
+  farmerGroupId String      @map("farmer_group_id") @db.Uuid
+  commodityId   String      @map("commodity_id") @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  farmerGroup   FarmerGroup @relation(fields: [farmerGroupId], references: [id], onDelete: Cascade)
+  commodity     Commodity   @relation(fields: [commodityId], references: [id], onDelete: Cascade)
+
+  @@id([farmerGroupId, commodityId])
+  @@map("farmer_group_commodities")
+}
+
+model Umkm {
+  id          String        @id @default(uuid()) @db.Uuid
+  slug        String        @unique
+  businessName String       @map("business_name")
+  category    String?
+  description String?
+  address     String?
+  dusunId     String?       @map("dusun_id") @db.Uuid
+  mapUrl      String?       @map("map_url")
+  latitude    Decimal?      @db.Decimal(9, 6)
+  longitude   Decimal?      @db.Decimal(9, 6)
+  photoPath   String?       @map("photo_path")
+  status      ContentStatus @default(draft)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdBy   String?       @map("created_by") @db.Uuid
+  updatedBy   String?       @map("updated_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  dusun       Dusun?        @relation(fields: [dusunId], references: [id], onDelete: SetNull)
+  owner       UmkmPublicOwner?
+  contacts    UmkmContact[]
+
+  @@map("umkm")
+}
+
+model UmkmPublicOwner {
+  umkmId              String   @id @map("umkm_id") @db.Uuid
+  ownerName           String   @map("owner_name")
+  publicationApproved Boolean  @default(false) @map("publication_approved")
+  approvedBy          String?  @map("approved_by") @db.Uuid
+  approvedAt          DateTime? @map("approved_at") @db.Timestamptz
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  umkm                Umkm     @relation(fields: [umkmId], references: [id], onDelete: Cascade)
+
+  @@map("umkm_public_owners")
+}
+
+model UmkmContact {
+  id                 String   @id @default(uuid()) @db.Uuid
+  umkmId             String   @map("umkm_id") @db.Uuid
+  contactType        String   @map("contact_type")
+  contactValue       String   @map("contact_value")
+  publicationApproved Boolean @default(false) @map("publication_approved")
+  approvedBy         String?  @map("approved_by") @db.Uuid
+  approvedAt         DateTime? @map("approved_at") @db.Timestamptz
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  umkm               Umkm     @relation(fields: [umkmId], references: [id], onDelete: Cascade)
+
+  @@unique([umkmId, contactType])
+  @@map("umkm_contacts")
+}
+
+model NewsCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  slug      String   @unique
+  name      String   @unique
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  news      News[]
+
+  @@map("news_categories")
+}
+
+model Gallery {
+  id          String        @id @default(uuid()) @db.Uuid
+  slug        String        @unique
+  title       String
+  description String?
+  altText     String        @map("alt_text")
+  category    String?
+  imagePath   String        @map("image_path")
+  status      ContentStatus @default(draft)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdBy   String?       @map("created_by") @db.Uuid
+  updatedBy   String?       @map("updated_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("galleries")
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json     @default("{}")
+  updatedBy String?  @map("updated_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("site_settings")
+}

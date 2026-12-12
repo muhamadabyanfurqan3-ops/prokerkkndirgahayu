@@ -2,22 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RecordForm } from "../../components/record-form";
 import { canAccessAdminModule } from "@/lib/admin/authorization";
-import { createClient } from "@/lib/supabase/server";
 import { adminModules, isAdminModule } from "@/lib/admin/modules";
 import { getRelatedOptions } from "@/lib/admin/relations";
+import { getDelegate, serializeRecord, toCamelCase } from "@/lib/admin/database";
 
 export default async function EditRecordPage({ params }: { params: Promise<{ module: string; id: string }> }) {
   const { module: rawModule, id } = await params;
   if (!isAdminModule(rawModule)) notFound();
   if (!(await canAccessAdminModule(rawModule))) notFound();
   const definition = adminModules[rawModule];
-  const client = await createClient();
-  const table = definition.table as keyof import("@/types/database").Database["public"]["Tables"];
-  const [{ data, error }, relatedOptions] = await Promise.all([
-    client.from(table).select("*").eq(definition.primaryKey as never, id as never).maybeSingle(),
+  const delegate = getDelegate(rawModule);
+  const primaryKey = rawModule === "admin" ? "id" : definition.primaryKey;
+  const [record, relatedOptions] = await Promise.all([
+    delegate.findUnique({ where: { [toCamelCase(primaryKey)]: id } }),
     getRelatedOptions(rawModule),
   ]);
-  if (error || !data) notFound();
+  if (!record) notFound();
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -26,7 +26,7 @@ export default async function EditRecordPage({ params }: { params: Promise<{ mod
         <h1 className="font-heading mt-4 text-3xl font-semibold tracking-[-0.035em] text-ink">Ubah {definition.title.toLowerCase()}</h1>
         <p className="mt-2 text-sm leading-6 text-muted">Perubahan langsung disimpan ke database setelah formulir dikirim.</p>
       </div>
-      <RecordForm module={rawModule} recordId={id} values={data as unknown as Record<string, unknown>} relatedOptions={relatedOptions} />
+      <RecordForm module={rawModule} recordId={id} values={serializeRecord(record)} relatedOptions={relatedOptions} />
     </div>
   );
 }

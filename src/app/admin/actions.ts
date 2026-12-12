@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { AuthError } from "next-auth";
+import { signIn, signOut } from "@/auth";
 
 export type LoginActionState = { error: string | null };
 
@@ -19,35 +19,18 @@ export async function signInAction(_previousState: LoginActionState, formData: F
   });
 
   if (!credentials.success) return { error: "Masukkan email dan kata sandi yang valid." };
-  if (!isSupabaseConfigured()) return { error: "Supabase belum dikonfigurasi. Ikuti panduan setup proyek." };
+  if (!process.env.AUTH_SECRET || !process.env.DATABASE_URL) return { error: "Autentikasi atau database belum dikonfigurasi. Ikuti panduan setup proyek." };
 
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.signInWithPassword(credentials.data);
-    if (error || !data.user) return { error: "Email atau kata sandi tidak sesuai." };
-
-    const { data: profile, error: profileError } = await supabase
-      .from("admin_profiles")
-      .select("is_active")
-      .eq("user_id", data.user.id)
-      .maybeSingle();
-
-    if (profileError || !profile?.is_active) {
-      await supabase.auth.signOut();
-      return { error: "Akun ini belum memiliki akses admin aktif." };
-    }
-  } catch {
+    await signIn("credentials", { ...credentials.data, redirectTo: "/admin" });
+  } catch (error) {
+    if (error instanceof AuthError) return { error: "Email atau kata sandi tidak sesuai, atau akun tidak aktif." };
+    if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) throw error;
     return { error: "Layanan login belum dapat dihubungi. Coba lagi beberapa saat." };
   }
-
   redirect("/admin");
 }
 
 export async function signOutAction() {
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-  }
-
-  redirect("/admin/login");
+  await signOut({ redirectTo: "/admin/login" });
 }

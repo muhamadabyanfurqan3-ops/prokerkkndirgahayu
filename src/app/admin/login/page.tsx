@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { VillageBrand } from "@/components/brand/village-brand";
 import { getAdminSession } from "@/lib/admin/authorization";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Login Admin", robots: { index: false, follow: false } };
 
 export default async function AdminLoginPage() {
-  const configured = isSupabaseConfigured();
+  const configured = Boolean(process.env.AUTH_SECRET && process.env.DATABASE_URL);
   if (configured && await getAdminSession()) redirect("/admin");
 
   return (

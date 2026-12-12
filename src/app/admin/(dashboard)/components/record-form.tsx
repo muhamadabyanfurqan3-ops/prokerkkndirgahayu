@@ -3,29 +3,10 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { ImagePlus, LoaderCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { adminModules, type AdminModule, type FieldDefinition } from "@/lib/admin/modules";
 import { saveRecordAction, type MutationState } from "../actions";
 
 const initialState: MutationState = { error: null, message: null };
-
-const storageFolders: Record<AdminModule, string> = {
-  profil: "village_profile",
-  pemerintahan: "officials",
-  dusun: "dusuns",
-  "kelompok-tani": "agriculture",
-  "kontak-kelompok-tani": "agriculture",
-  "kelompok-komoditas": "agriculture",
-  komoditas: "agriculture",
-  umkm: "umkm",
-  "pemilik-umkm": "umkm",
-  "kontak-umkm": "umkm",
-  berita: "news",
-  "kategori-berita": "news_categories",
-  galeri: "galleries",
-  pengaturan: "admin",
-  admin: "admin",
-};
 
 function SubmitButton({ editing }: { editing: boolean }) {
   const { pending } = useFormStatus();
@@ -38,6 +19,7 @@ function SubmitButton({ editing }: { editing: boolean }) {
 }
 
 function MediaField({ field, module, value }: { field: FieldDefinition; module: AdminModule; value: string }) {
+  const isDocument = field.type === "file";
   const [path, setPath] = useState(value);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
@@ -45,26 +27,25 @@ function MediaField({ field, module, value }: { field: FieldDefinition; module: 
   async function handleFile(file: File | undefined) {
     if (!file) return;
     setMessage("");
-    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-    if (!allowed.includes(file.type) || file.size > 8 * 1024 * 1024) {
-      setMessage("Pilih berkas JPG, PNG, WebP, atau AVIF maksimal 8 MB.");
+    const allowed = isDocument ? ["application/pdf"] : ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    const maxSize = isDocument ? 10 * 1024 * 1024 : 8 * 1024 * 1024;
+    if (!allowed.includes(file.type) || file.size > maxSize) {
+      setMessage(isDocument ? "Pilih berkas PDF maksimal 10 MB." : "Pilih berkas JPG, PNG, WebP, atau AVIF maksimal 8 MB.");
       return;
     }
 
     setUploading(true);
-    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const objectPath = `${storageFolders[module]}/${crypto.randomUUID()}.${extension}`;
     try {
-      const { error } = await createClient().storage.from("content-media").upload(objectPath, file, {
-        cacheControl: "3600",
-        contentType: file.type,
-        upsert: false,
-      });
-      if (error) {
-        setMessage("Unggahan gagal. Periksa koneksi dan hak akses Anda.");
+      const formData = new FormData();
+      formData.set("module", module);
+      formData.set("file", file);
+      const response = await fetch("/api/admin/uploads", { method: "POST", body: formData });
+      const result = await response.json() as { key?: string; error?: string };
+      if (!response.ok || !result.key) {
+        setMessage(result.error ?? "Unggahan gagal. Periksa koneksi dan hak akses Anda.");
         return;
       }
-      setPath(objectPath);
+      setPath(result.key);
       setMessage("Foto berhasil diunggah. Simpan formulir untuk mengaitkannya dengan konten.");
     } catch {
       setMessage("Unggahan gagal. Periksa koneksi dan hak akses Anda.");
@@ -79,8 +60,8 @@ function MediaField({ field, module, value }: { field: FieldDefinition; module: 
       <input id={field.name} name={field.name} value={path} onChange={(event) => setPath(event.target.value)} maxLength={500} required={field.required} placeholder="Path berkas akan muncul setelah diunggah" className="min-h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
       <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium text-ink hover:bg-background">
         {uploading ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
-        {uploading ? "Mengunggah…" : "Pilih foto"}
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading} className="sr-only" onChange={(event) => void handleFile(event.target.files?.[0])} />
+        {uploading ? "Mengunggah…" : isDocument ? "Pilih dokumen PDF" : "Pilih foto"}
+        <input type="file" accept={isDocument ? "application/pdf" : "image/jpeg,image/png,image/webp,image/avif"} disabled={uploading} className="sr-only" onChange={(event) => void handleFile(event.target.files?.[0])} />
       </label>
       {field.hint && <p className="text-xs leading-5 text-muted">{field.hint}</p>}
       {message && <p role="status" className="text-xs leading-5 text-secondary">{message}</p>}
@@ -105,7 +86,7 @@ function Field({ field, module, value, recordId, primaryKey, relatedOptions }: {
       ? String(value)
         : "";
 
-  if (field.type === "image") return <MediaField field={field} module={module} value={stringValue} />;
+  if (field.type === "image" || field.type === "file") return <MediaField field={field} module={module} value={stringValue} />;
 
   if (field.type === "checkbox") {
     return (

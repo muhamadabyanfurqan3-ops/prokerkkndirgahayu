@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FileText, Images, LayoutDashboard, Map, Newspaper, Package, ShieldCheck, Store, Users, Wheat } from "lucide-react";
 import { canManageModule, type AdminModule } from "@/lib/admin/modules";
-import type { AdminRole } from "@/types/database";
+import type { AdminRole } from "@/generated/prisma/enums";
 
 const links: { label: string; href: string; icon: typeof LayoutDashboard; module?: AdminModule }[] = [
   { label: "Ringkasan", href: "/admin", icon: LayoutDashboard },
@@ -19,6 +19,9 @@ const links: { label: string; href: string; icon: typeof LayoutDashboard; module
   { label: "Nama Pemilik UMKM", href: "/admin/pemilik-umkm", icon: Users, module: "pemilik-umkm" },
   { label: "Kontak UMKM", href: "/admin/kontak-umkm", icon: Store, module: "kontak-umkm" },
   { label: "Berita", href: "/admin/berita", icon: Newspaper, module: "berita" },
+  { label: "Pengumuman", href: "/admin/pengumuman", icon: FileText, module: "pengumuman" },
+  { label: "Potensi Desa", href: "/admin/potensi", icon: Map, module: "potensi" },
+  { label: "Layanan Publik", href: "/admin/layanan", icon: FileText, module: "layanan" },
   { label: "Kategori Berita", href: "/admin/kategori-berita", icon: FileText, module: "kategori-berita" },
   { label: "Galeri", href: "/admin/galeri", icon: Images, module: "galeri" },
   { label: "Pengaturan Situs", href: "/admin/pengaturan", icon: ShieldCheck, module: "pengaturan" },

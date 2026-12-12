@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { PageHeader, LinkCard, SectionHeading } from "@/components/public/page-elements";
+import { getPublishedVillageProfile } from "@/services/public-content";
 
 export const metadata: Metadata = { title: "Profil Desa", description: "Profil Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya." };
 
-const sections = [
-  { title: "Sejarah Desa", eyebrow: "Sejarah", description: "Sejarah dan asal-usul nama desa akan dimuat setelah dikonfirmasi dari sumber resmi.", href: "/profil/sejarah" },
-  { title: "Visi & Misi", eyebrow: "Arah pembangunan", description: "Visi dan misi akan ditampilkan sesuai dokumen resmi pemerintah desa.", href: "/profil/visi-misi" },
-  { title: "Geografis", eyebrow: "Wilayah", description: "Kondisi, luas, dan batas wilayah menunggu data yang sudah diverifikasi.", href: "/profil/geografis" },
-  { title: "Demografi", eyebrow: "Masyarakat", description: "Ringkasan demografi hanya akan ditampilkan dari data agregat yang telah disetujui.", href: "/profil/demografi" },
-];
-
-export default function ProfilPage() {
+export default async function ProfilPage() {
+  const profile = await getPublishedVillageProfile();
+  const sections = [
+    { title: "Sejarah Desa", eyebrow: "Sejarah", description: profile?.history ? "Baca sejarah dan asal-usul Desa Dirgahayu." : "Sejarah dan asal-usul nama desa belum tersedia untuk ditampilkan.", href: "/profil/sejarah" },
+    { title: "Visi & Misi", eyebrow: "Arah pembangunan", description: profile?.vision || profile?.mission.length ? "Lihat visi dan misi Pemerintah Desa Dirgahayu." : "Visi dan misi akan ditampilkan setelah tersedia dari dokumen resmi.", href: "/profil/visi-misi" },
+    { title: "Geografis", eyebrow: "Wilayah", description: profile?.areaHectares || profile?.officeAddress ? "Informasi kondisi dan luas wilayah Desa Dirgahayu." : "Data geografis belum tersedia untuk ditampilkan.", href: "/profil/geografis" },
+    { title: "Demografi", eyebrow: "Masyarakat", description: profile?.populationTotal || profile?.householdsTotal ? "Lihat ringkasan demografi desa yang telah dipublikasikan." : "Data demografi agregat belum tersedia untuk ditampilkan.", href: "/profil/demografi" },
+  ];
   return (
     <>
       <PageHeader title="Profil Desa Dirgahayu" description="Informasi tentang sejarah, arah pembangunan, kondisi wilayah, dan masyarakat desa." breadcrumbs={[{ label: "Profil Desa" }]} />

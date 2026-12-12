@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { hash } from "bcryptjs";
 import { canManageModule, requireAdmin } from "@/lib/admin/authorization";
 import { adminModules, isAdminModule, type AdminModule } from "@/lib/admin/modules";
-import { createClient } from "@/lib/supabase/server";
+import { getDelegate, toCamelCase } from "@/lib/admin/database";
 
 export type MutationState = { error: string | null; message: string | null };
 const uuidSchema = z.string().uuid();
@@ -48,14 +49,15 @@ function validatePayload(module: AdminModule, formData: FormData) {
       const slug = slugSchema.safeParse(value);
       if (!slug.success) return { error: slug.error.issues[0]?.message ?? "Slug tidak valid." } as const;
     }
-    if (["user_id", "dusun_id", "category_id", "farmer_group_id", "commodity_id", "umkm_id"].includes(field.name) && value) {
+    if (["dusun_id", "category_id", "farmer_group_id", "commodity_id", "umkm_id"].includes(field.name) && value) {
       const id = uuidSchema.safeParse(value);
       if (!id.success) return { error: `${field.label} harus berupa UUID yang valid.` } as const;
     }
-    if (field.type === "image" && value && (value.startsWith("/") || value.includes("..") || value.length > 500)) {
+    if ((field.type === "image" || field.type === "file") && value && (value.startsWith("/") || value.includes("..") || value.length > 500)) {
       return { error: `Path pada kolom ${field.label.toLowerCase()} tidak valid.` } as const;
     }
-    const parsedText = z.string().max(field.type === "textarea" ? 20000 : 500).safeParse(value);
+    const maxLength = field.type === "textarea" ? 20000 : field.type === "password" ? 128 : 500;
+    const parsedText = z.string().max(maxLength).safeParse(value);
     if (!parsedText.success) return { error: `${field.label} terlalu panjang.` } as const;
     raw[field.name] = value || null;
   }
@@ -65,6 +67,12 @@ function validatePayload(module: AdminModule, formData: FormData) {
 
   if (module === "admin") {
     const profile = raw as Record<string, unknown>;
+    const email = z.string().trim().email().max(254).safeParse(profile.email);
+    if (!email.success) return { error: "Alamat email admin tidak valid." } as const;
+    profile.email = email.data.toLowerCase();
+    if (typeof profile.password === "string" && profile.password && profile.password.length < 12) {
+      return { error: "Kata sandi admin harus memiliki minimal 12 karakter." } as const;
+    }
     const role = profile.role;
     const assigned = typeof profile.assigned_modules === "string"
       ? profile.assigned_modules.split(",").map((item) => item.trim()).filter(Boolean)
@@ -74,7 +82,6 @@ function validatePayload(module: AdminModule, formData: FormData) {
       return { error: "Modul editor hanya dapat berisi news, news_categories, dan galleries." } as const;
     }
     raw.assigned_modules = role === "editor" ? [...new Set(assigned)] : [];
-    if (typeof raw.user_id !== "string") return { error: "UUID pengguna wajib diisi." } as const;
   }
   if (module === "profil") {
     raw.mission = typeof raw.mission === "string" ? raw.mission.split("\n").map((item) => item.trim()).filter(Boolean) : [];
@@ -83,6 +90,13 @@ function validatePayload(module: AdminModule, formData: FormData) {
     } catch {
       return { error: "Batas administratif harus berisi JSON yang valid." } as const;
     }
+  }
+  if (module === "layanan") {
+    raw.requirements = typeof raw.requirements === "string" ? raw.requirements.split("\n").map((item) => item.trim()).filter(Boolean) : [];
+  }
+  if (module === "profil" && typeof raw.map_url === "string" && raw.map_url) {
+    const mapUrl = z.string().url().refine((value) => value.startsWith("https://"), "Tautan peta harus menggunakan HTTPS.").safeParse(raw.map_url);
+    if (!mapUrl.success) return { error: "Tautan peta harus berupa URL HTTPS yang valid." } as const;
   }
 
   return { data: raw } as const;
@@ -102,6 +116,9 @@ export async function saveRecordAction(
 ): Promise<MutationState> {
   if (!isAdminModule(module)) return { error: "Modul tidak valid.", message: null };
   if (module === "kelompok-komoditas" && recordId) return { error: "Relasi komoditas tidak dapat diubah. Hapus relasi lama lalu tambahkan relasi yang benar.", message: null };
+  if (recordId && (module === "pengaturan" ? !/^[a-z][a-z0-9_]*$/.test(recordId) : !uuidSchema.safeParse(recordId).success)) {
+    return { error: "ID data tidak valid.", message: null };
+  }
   const session = await getAuthorizedEditor(module);
   if (!session) return { error: "Anda tidak memiliki izin untuk mengelola modul ini.", message: null };
 
@@ -124,17 +141,20 @@ export async function saveRecordAction(
   if (module === "admin" && recordId === session.userId && (data.role !== "super_admin" || data.is_active !== true)) {
     return { error: "Peran dan status akun Super Admin yang sedang digunakan tidak dapat diturunkan atau dinonaktifkan sendiri.", message: null };
   }
-  if (module === "admin" && recordId) delete data.user_id;
-  const table = definition.table as keyof import("@/types/database").Database["public"]["Tables"];
-  const client = await createClient();
+  if (module === "admin" && !recordId && (typeof data.password !== "string" || data.password.length < 12)) {
+    return { error: "Kata sandi admin baru harus memiliki minimal 12 karakter.", message: null };
+  }
 
   if (definition.content) {
     data.updated_by = session.userId;
-    let previousPublishedAt: string | null = null;
+    let previousPublishedAt: Date | null = null;
     if (recordId) {
-      const { data: existing } = await client.from(table).select("status, published_at").eq(definition.primaryKey as never, recordId as never).maybeSingle();
-      const previous = existing as unknown as { status?: unknown; published_at?: unknown } | null;
-      if (typeof previous?.published_at === "string") previousPublishedAt = previous.published_at;
+      try {
+        const existing = await getDelegate(module).findUnique({ where: { [toCamelCase(definition.primaryKey)]: recordId } }) as Record<string, unknown> | null;
+        if (existing?.publishedAt instanceof Date) previousPublishedAt = existing.publishedAt;
+      } catch {
+        return { error: "Data yang akan diperbarui tidak dapat dimuat dari database.", message: null };
+      }
     }
     data.published_at = data.status === "published"
       ? previousPublishedAt ?? new Date().toISOString()
@@ -148,13 +168,30 @@ export async function saveRecordAction(
     data.approved_at = approved ? new Date().toISOString() : null;
   }
 
-  const result = recordId
-    ? await client.from(table).update(data as never).eq(definition.primaryKey as never, recordId as never)
-    : await client.from(table).insert(data as never);
-
-  if (result.error) {
-    const isDuplicate = result.error.code === "23505";
-    return { error: isDuplicate ? "Slug atau nilai unik sudah digunakan." : "Data gagal disimpan. Periksa kembali isian dan relasinya.", message: null };
+  try {
+    const delegate = getDelegate(module);
+    const prismaData: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (module === "admin" && key === "password") continue;
+      const camelKey = toCamelCase(key);
+      if (value !== undefined) prismaData[camelKey] = ["termStart", "termEnd", "publishedAt", "approvedAt"].includes(camelKey) && typeof value === "string" ? new Date(value) : value;
+    }
+    if (module === "admin" && typeof data.password === "string" && data.password) prismaData.passwordHash = await hash(data.password, 12);
+    if (module === "admin" && recordId && !prismaData.passwordHash) delete prismaData.passwordHash;
+    if (module === "pengaturan") {
+      await delegate.upsert({ where: { key: data.key }, create: prismaData, update: prismaData });
+    } else if (module === "profil") {
+      await delegate.upsert({ where: { profileKey: "main" }, create: prismaData, update: prismaData });
+    } else if (module === "pemilik-umkm") {
+      await delegate.upsert({ where: { umkmId: data.umkm_id }, create: prismaData, update: prismaData });
+    } else if (recordId) {
+      await delegate.update({ where: { [toCamelCase(definition.primaryKey)]: recordId }, data: prismaData });
+    } else {
+      await delegate.create({ data: prismaData });
+    }
+  } catch (error) {
+    const errorCode = typeof error === "object" && error !== null && "code" in error ? error.code : null;
+    return { error: errorCode === "P2002" ? "Slug, email, atau nilai unik sudah digunakan." : "Data gagal disimpan. Periksa kembali isian dan relasinya.", message: null };
   }
 
   revalidatePath(`/admin/${module}`);
@@ -172,9 +209,8 @@ export async function deleteRecordAction(module: AdminModule, recordId: string):
     if (extra.length || !uuidSchema.safeParse(groupId).success || !uuidSchema.safeParse(commodityId).success) {
       return { error: "ID relasi tidak valid.", message: null };
     }
-    const client = await createClient();
-    const { error } = await client.from("farmer_group_commodities").delete().eq("farmer_group_id", groupId).eq("commodity_id", commodityId);
-    if (error) return { error: "Relasi gagal dihapus.", message: null };
+    try { await getDelegate(module).delete({ where: { farmerGroupId_commodityId: { farmerGroupId: groupId, commodityId } } }); }
+    catch { return { error: "Relasi gagal dihapus.", message: null }; }
     revalidatePath(`/admin/${module}`);
     revalidatePath("/admin");
     return { error: null, message: "Relasi berhasil dihapus." };
@@ -186,10 +222,8 @@ export async function deleteRecordAction(module: AdminModule, recordId: string):
     return { error: "Akun yang sedang digunakan tidak dapat menghapus aksesnya sendiri.", message: null };
   }
 
-  const client = await createClient();
-  const table = definition.table as keyof import("@/types/database").Database["public"]["Tables"];
-  const { error } = await client.from(table).delete().eq(definition.primaryKey as never, recordId as never);
-  if (error) return { error: "Data gagal dihapus. Pastikan data tidak masih digunakan oleh konten lain.", message: null };
+  try { await getDelegate(module).delete({ where: { [toCamelCase(definition.primaryKey)]: recordId } }); }
+  catch { return { error: "Data gagal dihapus. Pastikan data tidak masih digunakan oleh konten lain.", message: null }; }
 
   revalidatePath(`/admin/${module}`);
   revalidatePath("/admin");

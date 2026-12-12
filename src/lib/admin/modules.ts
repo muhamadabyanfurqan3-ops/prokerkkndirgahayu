@@ -10,6 +10,9 @@ export type AdminModule =
   | "pemilik-umkm"
   | "kontak-umkm"
   | "berita"
+  | "pengumuman"
+  | "potensi"
+  | "layanan"
   | "kategori-berita"
   | "galeri"
   | "pengaturan"
@@ -18,7 +21,7 @@ export type AdminModule =
 export type FieldDefinition = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "number" | "date" | "select" | "checkbox" | "image";
+  type: "text" | "textarea" | "number" | "date" | "select" | "checkbox" | "image" | "file" | "password";
   required?: boolean;
   options?: { label: string; value: string }[];
   hint?: string;
@@ -227,6 +230,43 @@ export const adminModules: Record<AdminModule, ModuleDefinition> = {
     ],
     columns: [{ key: "title", label: "Judul" }, { key: "category", label: "Kategori" }, { key: "status", label: "Status" }],
   },
+  pengumuman: {
+    slug: "pengumuman", title: "Pengumuman", description: "Kelola pengumuman resmi yang telah diperiksa untuk publikasi.",
+    table: "announcements", primaryKey: "id", primaryLabel: "ID", searchColumn: "title", content: true,
+    fields: [
+      { name: "title", label: "Judul", type: "text", required: true },
+      { name: "slug", label: "Slug URL", type: "text", required: true },
+      { name: "summary", label: "Ringkasan", type: "textarea" },
+      { name: "content", label: "Isi pengumuman", type: "textarea", required: true },
+      { name: "attachment_path", label: "Lampiran PDF", type: "file", hint: "Berkas PDF maksimal 10 MB." }, statusField,
+    ],
+    columns: [{ key: "title", label: "Judul" }, { key: "status", label: "Status" }, { key: "published_at", label: "Diterbitkan" }],
+  },
+  potensi: {
+    slug: "potensi", title: "Potensi Desa", description: "Kelola informasi potensi desa yang sudah diverifikasi.",
+    table: "village_potentials", primaryKey: "id", primaryLabel: "ID", searchColumn: "title", content: true,
+    fields: [
+      { name: "title", label: "Nama potensi", type: "text", required: true },
+      { name: "slug", label: "Slug URL", type: "text", required: true },
+      { name: "category", label: "Kategori", type: "text", required: true },
+      { name: "description", label: "Deskripsi", type: "textarea" },
+      { name: "image_path", label: "Foto", type: "image" }, statusField,
+    ],
+    columns: [{ key: "title", label: "Nama potensi" }, { key: "category", label: "Kategori" }, { key: "status", label: "Status" }],
+  },
+  layanan: {
+    slug: "layanan", title: "Layanan Publik", description: "Kelola informasi layanan yang tersedia bagi masyarakat.",
+    table: "public_services", primaryKey: "id", primaryLabel: "ID", searchColumn: "title", content: true,
+    fields: [
+      { name: "title", label: "Nama layanan", type: "text", required: true },
+      { name: "slug", label: "Slug URL", type: "text", required: true },
+      { name: "description", label: "Deskripsi", type: "textarea" },
+      { name: "requirements", label: "Persyaratan (satu per baris)", type: "textarea" },
+      { name: "procedure", label: "Prosedur", type: "textarea" },
+      { name: "schedule", label: "Jadwal", type: "text" }, statusField,
+    ],
+    columns: [{ key: "title", label: "Layanan" }, { key: "status", label: "Status" }],
+  },
   pengaturan: {
     slug: "pengaturan", title: "Pengaturan Situs", description: "Kelola nilai konfigurasi situs yang hanya dapat diakses Super Admin.",
     table: "site_settings", primaryKey: "key", primaryLabel: "Kunci", searchColumn: "key", content: false,
@@ -237,18 +277,19 @@ export const adminModules: Record<AdminModule, ModuleDefinition> = {
     columns: [{ key: "key", label: "Kunci" }, { key: "value", label: "Nilai" }, { key: "updated_at", label: "Diperbarui" }],
   },
   admin: {
-    slug: "admin", title: "Pengelolaan Admin", description: "Atur peran untuk pengguna yang sudah dibuat di Supabase Auth.",
-    table: "admin_profiles", primaryKey: "user_id", primaryLabel: "ID pengguna Auth", searchColumn: "full_name", content: false,
+    slug: "admin", title: "Pengelolaan Admin", description: "Atur akun dan peran pengelola website desa.",
+    table: "admin_users", primaryKey: "id", primaryLabel: "ID pengguna", searchColumn: "email", content: false,
     fields: [
-      { name: "user_id", label: "UUID pengguna Auth", type: "text", required: true, hint: "Buat akun melalui Supabase Auth terlebih dahulu. Pendaftaran publik tidak tersedia." },
+      { name: "email", label: "Email admin", type: "text", required: true },
       { name: "full_name", label: "Nama", type: "text" },
+      { name: "password", label: "Kata sandi", type: "password", hint: "Wajib untuk akun baru. Kosongkan saat mengubah akun agar kata sandi tidak berubah." },
       { name: "role", label: "Peran", type: "select", required: true, options: [
         { label: "Admin Desa", value: "admin_desa" }, { label: "Editor", value: "editor" }, { label: "Super Admin", value: "super_admin" },
       ] },
       { name: "assigned_modules", label: "Modul editor", type: "text", hint: "Untuk editor saja: news, news_categories, galleries. Pisahkan dengan koma." },
       { name: "is_active", label: "Akun aktif", type: "checkbox", defaultChecked: true },
     ],
-    columns: [{ key: "full_name", label: "Nama" }, { key: "role", label: "Peran" }, { key: "is_active", label: "Aktif" }],
+    columns: [{ key: "email", label: "Email" }, { key: "full_name", label: "Nama" }, { key: "role", label: "Peran" }, { key: "is_active", label: "Aktif" }],
   },
 };
 
@@ -268,6 +309,9 @@ const modulePermissions: Record<AdminModule, string | null> = {
   "pemilik-umkm": "umkm",
   "kontak-umkm": "umkm",
   berita: "news",
+  pengumuman: "announcements",
+  potensi: "village_potentials",
+  layanan: "public_services",
   "kategori-berita": "news_categories",
   galeri: "galleries",
   pengaturan: null,

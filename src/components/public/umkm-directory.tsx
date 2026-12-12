@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { EmptyState } from "@/components/public/page-elements";
 
 export type UmkmDirectoryItem = {
@@ -67,11 +68,13 @@ export function UmkmDirectory({ entries }: { entries: UmkmDirectoryItem[] }) {
         <>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visibleItems.map((item) => (
-              <li key={item.slug} className="rounded-xl border border-border bg-surface p-5">
+              <li key={item.slug} className="rounded-xl border border-border bg-surface transition-colors hover:border-secondary/40 hover:bg-white">
+                <Link href={`/umkm/${item.slug}`} className="block h-full p-5">
                 <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-secondary">{item.category}</p>
                 <h2 className="font-heading mt-3 text-lg font-semibold text-ink">{item.name}</h2>
                 <p className="mt-1 text-xs text-muted">{item.dusun}</p>
                 <p className="mt-3 text-sm leading-6 text-muted">{item.summary}</p>
+                </Link>
               </li>
             ))}
           </ul>

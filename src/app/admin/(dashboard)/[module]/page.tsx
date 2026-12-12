@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { DeleteRecord } from "../components/delete-record";
 import { canAccessAdminModule } from "@/lib/admin/authorization";
-import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
+import { getDelegate, serializeRecords, toCamelCase } from "@/lib/admin/database";
 import { adminModules, isAdminModule } from "@/lib/admin/modules";
 
 type PageProps = {
@@ -43,18 +44,26 @@ export default async function AdminModulePage({ params, searchParams }: PageProp
   if (!(await canAccessAdminModule(moduleSlug))) notFound();
 
   const definition = adminModules[moduleSlug];
-  const client = await createClient();
   const page = Math.max(1, Math.min(10000, Number.parseInt(query.page || "1", 10) || 1));
   const search = (query.q || "").trim().slice(0, 100);
   const status = definition.content && ["draft", "published", "archived"].includes(query.status || "") ? query.status : "";
-  let request = client.from(definition.table as keyof import("@/types/database").Database["public"]["Tables"])
-    .select("*", { count: "exact" })
-    .order(moduleSlug === "kelompok-komoditas" ? "created_at" as never : "updated_at" as never, { ascending: false })
-    .range((page - 1) * 20, page * 20 - 1);
-  if (search && definition.searchColumn) request = request.ilike(definition.searchColumn as never, `%${search.replace(/[,%()]/g, " ")}%`);
-  if (status) request = request.eq("status" as never, status as never);
-  const { data, error, count } = await request;
-  const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  const where: Record<string, unknown> = {};
+  if (search && definition.searchColumn) where[toCamelCase(definition.searchColumn)] = { contains: search.replace(/[,%()]/g, " "), mode: "insensitive" };
+  if (status) where.status = status;
+  const delegate = getDelegate(moduleSlug);
+  let rows: Record<string, unknown>[] = [];
+  let count = 0;
+  let error = false;
+  try {
+    const [data, total] = await Promise.all([
+      delegate.findMany({ where, orderBy: { [moduleSlug === "kelompok-komoditas" ? "createdAt" : "updatedAt"]: "desc" }, skip: (page - 1) * 20, take: 20 }),
+      delegate.count({ where }),
+    ]);
+    rows = serializeRecords(data);
+    count = total;
+  } catch {
+    error = true;
+  }
   const relationLabels = new Map<string, string>();
   const referencedIds = [...new Set(rows.map((row) => {
     if (moduleSlug === "kontak-kelompok-tani") return row.farmer_group_id;
@@ -63,21 +72,21 @@ export default async function AdminModulePage({ params, searchParams }: PageProp
     return null;
   }).filter((id): id is string => typeof id === "string"))];
   if (referencedIds.length && moduleSlug === "kontak-kelompok-tani") {
-    const { data: related } = await client.from("farmer_groups").select("id, name").in("id", referencedIds);
-    for (const item of related ?? []) relationLabels.set(`farmer_group_id:${item.id}`, item.name);
+    const related = await prisma.farmerGroup.findMany({ where: { id: { in: referencedIds } }, select: { id: true, name: true } });
+    for (const item of related) relationLabels.set(`farmer_group_id:${item.id}`, item.name);
   }
   if (referencedIds.length && moduleSlug === "kelompok-komoditas") {
-    const { data: related } = await client.from("farmer_groups").select("id, name").in("id", referencedIds);
-    for (const item of related ?? []) relationLabels.set(`farmer_group_id:${item.id}`, item.name);
+    const related = await prisma.farmerGroup.findMany({ where: { id: { in: referencedIds } }, select: { id: true, name: true } });
+    for (const item of related) relationLabels.set(`farmer_group_id:${item.id}`, item.name);
   }
   if (rows.length && moduleSlug === "kelompok-komoditas") {
     const ids = rows.map((row) => row.commodity_id).filter((id): id is string => typeof id === "string");
-    const { data: related } = await client.from("commodities").select("id, name").in("id", ids);
-    for (const item of related ?? []) relationLabels.set(`commodity_id:${item.id}`, item.name);
+    const related = await prisma.commodity.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+    for (const item of related) relationLabels.set(`commodity_id:${item.id}`, item.name);
   }
   if (referencedIds.length && ["pemilik-umkm", "kontak-umkm"].includes(moduleSlug)) {
-    const { data: related } = await client.from("umkm").select("id, business_name").in("id", referencedIds);
-    for (const item of related ?? []) relationLabels.set(`umkm_id:${item.id}`, item.business_name);
+    const related = await prisma.umkm.findMany({ where: { id: { in: referencedIds } }, select: { id: true, businessName: true } });
+    for (const item of related) relationLabels.set(`umkm_id:${item.id}`, item.businessName);
   }
   const pages = Math.max(1, Math.ceil((count ?? 0) / 20));
 

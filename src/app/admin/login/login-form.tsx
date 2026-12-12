@@ -12,7 +12,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
     <form action={formAction} className="space-y-5">
       {!configured && (
         <p role="status" className="rounded-lg border border-accent/40 bg-[#fbf7ec] p-3 text-sm leading-6 text-ink">
-          Supabase belum dikonfigurasi. Salin `.env.example` ke `.env.local`, lalu isi URL dan publishable key proyek.
+          Autentikasi belum dikonfigurasi. Salin `.env.example` ke `.env.local`, lalu isi `AUTH_SECRET` dan `DATABASE_URL`.
         </p>
       )}
       <div>

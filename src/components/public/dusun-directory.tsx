@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, MapPinned } from "lucide-react";
-import { dusuns } from "@/data/village";
 
-export function DusunDirectory() {
+export function DusunDirectory({ dusuns }: { dusuns: { slug: string; name: string; punduh: string }[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {dusuns.map((dusun) => (

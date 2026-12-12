@@ -9,6 +9,8 @@ const links = [
   { label: "Pertanian", href: "/pertanian" },
   { label: "UMKM", href: "/umkm" },
   { label: "Berita & informasi", href: "/berita" },
+  { label: "Pengumuman", href: "/pengumuman" },
+  { label: "Layanan publik", href: "/layanan" },
   { label: "Galeri", href: "/galeri" },
   { label: "Kontak", href: "/kontak" },
 ];

@@ -2,33 +2,34 @@ import Link from "next/link";
 import { ArrowUpRight, FileText, ImagePlus, MapPinned, Newspaper, Store, Wheat } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/authorization";
 import { canManageModule } from "@/lib/admin/modules";
-import { createClient } from "@/lib/supabase/server";
+import { getDelegate, serializeRecords } from "@/lib/admin/database";
 
 const cards = [
-  { label: "Dusun", table: "dusuns", module: "dusun" as const, icon: MapPinned },
-  { label: "Kelompok tani", table: "farmer_groups", module: "kelompok-tani" as const, icon: Wheat },
-  { label: "UMKM", table: "umkm", module: "umkm" as const, icon: Store },
-  { label: "Berita terbit", table: "news", module: "berita" as const, icon: Newspaper, publishedOnly: true },
+  { label: "Dusun", module: "dusun" as const, icon: MapPinned },
+  { label: "Kelompok tani", module: "kelompok-tani" as const, icon: Wheat },
+  { label: "UMKM", module: "umkm" as const, icon: Store },
+  { label: "Berita terbit", module: "berita" as const, icon: Newspaper, publishedOnly: true },
 ];
 
 const recentSources = [
-  { table: "news", module: "berita" as const, label: "Berita", href: "/admin/berita", titleKey: "title" },
-  { table: "officials", module: "pemerintahan" as const, label: "Pemerintahan", href: "/admin/pemerintahan", titleKey: "full_name" },
-  { table: "dusuns", module: "dusun" as const, label: "Wilayah", href: "/admin/dusun", titleKey: "name" },
-  { table: "farmer_groups", module: "kelompok-tani" as const, label: "Kelompok tani", href: "/admin/kelompok-tani", titleKey: "name" },
-  { table: "umkm", module: "umkm" as const, label: "UMKM", href: "/admin/umkm", titleKey: "business_name" },
-  { table: "galleries", module: "galeri" as const, label: "Galeri", href: "/admin/galeri", titleKey: "title" },
+  { module: "berita" as const, label: "Berita", href: "/admin/berita", titleKey: "title" },
+  { module: "pemerintahan" as const, label: "Pemerintahan", href: "/admin/pemerintahan", titleKey: "full_name" },
+  { module: "dusun" as const, label: "Wilayah", href: "/admin/dusun", titleKey: "name" },
+  { module: "kelompok-tani" as const, label: "Kelompok tani", href: "/admin/kelompok-tani", titleKey: "name" },
+  { module: "umkm" as const, label: "UMKM", href: "/admin/umkm", titleKey: "business_name" },
+  { module: "galeri" as const, label: "Galeri", href: "/admin/galeri", titleKey: "title" },
 ];
 
 export default async function AdminDashboardPage() {
   const session = await requireAdmin();
-  const client = await createClient();
   const stats = await Promise.all(cards.map(async (card) => {
     if (!canManageModule(session.profile, card.module)) return { ...card, count: null };
-    let request = client.from(card.table as keyof import("@/types/database").Database["public"]["Tables"]).select("id", { count: "exact", head: true });
-    if (card.publishedOnly) request = request.eq("status" as never, "published" as never);
-    const { count, error } = await request;
-    return { ...card, count: error ? null : count };
+    try {
+      const count = await getDelegate(card.module).count({ where: card.publishedOnly ? { status: "published" } : {} });
+      return { ...card, count };
+    } catch {
+      return { ...card, count: null };
+    }
   }));
 
   const quickActions = [
@@ -39,12 +40,8 @@ export default async function AdminDashboardPage() {
   ].filter((action) => canManageModule(session.profile, action.module));
 
   const recentRows = await Promise.all(recentSources.filter((source) => canManageModule(session.profile, source.module)).map(async (source) => {
-    const { data } = await client.from(source.table as keyof import("@/types/database").Database["public"]["Tables"])
-      .select("*")
-      .order("updated_at", { ascending: false })
-      .limit(3);
-    return (data ?? []).map((record) => {
-      const row = record as Record<string, unknown>;
+    const data = await getDelegate(source.module).findMany({ orderBy: { updatedAt: "desc" }, take: 3 });
+    return serializeRecords(data).map((row) => {
       const title = row[source.titleKey];
       return {
         title: typeof title === "string" && title ? title : "Konten tanpa judul",
