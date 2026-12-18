@@ -1,141 +1,593 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
-import { AvailabilityNote, EmptyState, SectionHeading } from "@/components/public/page-elements";
-import { VillageLeaderCard } from "@/components/public/village-leadership";
-import { getPublishedAnnouncements, getPublishedDusuns, getPublishedGalleries, getPublishedNews, getPublishedVillageLeader, getPublishedVillageProfile } from "@/services/public-content";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
+  MapPin,
+  Sprout,
+  Store,
+  Users,
+} from "lucide-react";
+import {
+  getPublishedAnnouncements,
+  getPublishedBusinesses,
+  getPublishedDusuns,
+  getPublishedFarmerGroups,
+  getPublishedGalleries,
+  getPublishedNews,
+  getPublishedPotentials,
+  getPublishedVillageLeader,
+  getPublishedVillageProfile,
+} from "@/services/public-content";
 import { getPublicMediaUrl } from "@/lib/media-url";
+import { EmptyState } from "@/components/public/page-elements";
 
 export const metadata: Metadata = {
   title: "Beranda",
-  description: "Portal informasi Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.",
+  description:
+    "Portal informasi Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.",
 };
 
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+function SectionLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return (
+    <p
+      className={`mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] ${
+        light ? "text-[#c6d8c9]" : "text-primary"
+      }`}
+    >
+      <span className={`h-px w-8 ${light ? "bg-[#c6d8c9]/70" : "bg-primary/50"}`} />
+      {children}
+    </p>
+  );
+}
+
 export default async function HomePage() {
-  const [dusuns, leader, profile, news, announcements, galleries] = await Promise.all([
+  const [
+    dusuns,
+    leader,
+    profile,
+    news,
+    announcements,
+    galleries,
+    potentials,
+    businesses,
+    farmerGroups,
+  ] = await Promise.all([
     getPublishedDusuns(),
     getPublishedVillageLeader(),
     getPublishedVillageProfile(),
     getPublishedNews(3),
     getPublishedAnnouncements(3),
     getPublishedGalleries(),
+    getPublishedPotentials(),
+    getPublishedBusinesses(),
+    getPublishedFarmerGroups(),
   ]);
-  const recentUpdates = [...news.map((item) => ({ ...item, kind: "Berita", href: `/berita/${item.slug}`, summary: item.excerpt })), ...announcements.map((item) => ({ ...item, kind: "Pengumuman", href: `/pengumuman/${item.slug}`, summary: item.summary }))]
-    .sort((left, right) => (right.publishedAt?.getTime() ?? 0) - (left.publishedAt?.getTime() ?? 0)).slice(0, 3);
+
+  const recentUpdates = [
+    ...news.map((item) => ({
+      ...item,
+      kind: "Berita",
+      href: `/berita/${item.slug}`,
+      summary: item.excerpt,
+    })),
+    ...announcements.map((item) => ({
+      ...item,
+      kind: "Pengumuman",
+      href: `/pengumuman/${item.slug}`,
+      summary: item.summary,
+    })),
+  ]
+    .sort(
+      (left, right) =>
+        (right.publishedAt?.getTime() ?? 0) -
+        (left.publishedAt?.getTime() ?? 0),
+    )
+    .slice(0, 3);
+
   return (
     <>
-      <div className="container-page pt-6 sm:pt-8">
-        <section className="relative isolate flex min-h-[520px] items-end overflow-hidden rounded-2xl bg-primary text-white sm:min-h-[580px] lg:min-h-[640px]">
-          <Image
-            src="/images/IMG_0014.JPG.jpeg"
-            alt="Pemandangan Desa Dirgahayu dengan hamparan sawah dan perbukitan di kejauhan"
-            fill
-            priority
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="-z-20 object-cover object-center"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10291e]/95 via-[#10291e]/45 to-[#10291e]/10" aria-hidden="true" />
-          <div className="w-full px-6 pb-8 pt-24 sm:px-10 sm:pb-12 lg:px-16 lg:pb-14">
-            <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#143b2c]/45 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
-                <ShieldCheck size={15} aria-hidden="true" /> Portal informasi desa
-              </p>
-              <h1 className="font-heading mt-6 max-w-2xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">
-                Selamat Datang di Desa Dirgahayu
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-                Mengenal lebih dekat pemerintahan, masyarakat, dan potensi Desa Dirgahayu.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="#tentang" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/20 bg-primary-hover px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary">
-                  Jelajahi Desa <ArrowDown size={16} aria-hidden="true" />
-                </Link>
-                <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-                  Profil Desa
-                </Link>
-              </div>
-              <p className="mt-7 flex items-center gap-2 text-sm text-white/65">
-                <MapPin size={16} className="text-accent" aria-hidden="true" />
-                Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
-              </p>
+      {/* HERO */}
+      <section className="relative isolate min-h-[650px] overflow-hidden bg-[#10291e] text-white sm:min-h-[720px] lg:min-h-[790px]">
+        <Image
+          src="/images/IMG_0014.JPG.jpeg"
+          alt="Hamparan alam dan perbukitan di wilayah Desa Dirgahayu"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-30 object-cover object-center"
+        />
+        <div className="absolute inset-0 -z-20 bg-[#0d2118]/35" aria-hidden="true" />
+        <div
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0d2118]/90 via-[#0d2118]/55 to-[#0d2118]/10"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0d2118]/70 via-transparent to-[#0d2118]/15"
+          aria-hidden="true"
+        />
+
+        <div className="container-page flex min-h-[650px] flex-col justify-between pb-8 pt-24 sm:min-h-[720px] sm:pb-10 lg:min-h-[790px] lg:pt-32">
+          <div className="max-w-4xl">
+            <p className="mb-7 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80 sm:text-xs">
+              <span className="h-px w-10 bg-[#d4b875]" />
+              Website Resmi Desa Dirgahayu
+            </p>
+            <h1 className="font-heading max-w-4xl text-[clamp(3.25rem,8vw,7.6rem)] font-semibold leading-[0.96] tracking-[-0.075em]">
+              Desa yang tumbuh,
+              <br />
+              <span className="text-[#d7dfd1]">masyarakat yang</span>
+              <br />
+              menghidupi.
+            </h1>
+            <p className="mt-8 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
+              Mengenal lebih dekat kehidupan, pemerintahan, dan potensi Desa
+              Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="#jelajahi"
+                className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#174b35] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#103d2a]"
+              >
+                Jelajahi desa <ArrowDown size={16} aria-hidden="true" />
+              </Link>
+              <Link
+                href="/profil"
+                className="inline-flex min-h-12 items-center justify-center gap-3 border border-white/45 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Kenali profil desa <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </div>
-        </section>
-      </div>
 
-      <section id="tentang" className="container-page scroll-mt-8 py-14 sm:py-20">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="mt-20 flex flex-col gap-4 border-t border-white/30 pt-5 text-xs text-white/75 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-center gap-2">
+              <MapPin size={14} className="text-[#d4b875]" aria-hidden="true" />
+              Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
+            </p>
+            <p className="uppercase tracking-[0.16em]">Mengenal desa · Membangun bersama</p>
+          </div>
+        </div>
+      </section>
+
+      {/* INTRODUCTION */}
+      <section id="jelajahi" className="scroll-mt-20 bg-[#f1f2ec] py-20 sm:py-28">
+        <div className="container-page grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-secondary">Tentang desa</p>
-            <h2 className="font-heading max-w-lg text-3xl font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-4xl">Satu ruang informasi untuk warga dan masyarakat</h2>
+            <SectionLabel>Tentang Dirgahayu</SectionLabel>
+            <h2 className="font-heading max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
+              Sebuah desa, dengan cerita dan potensi yang terus berkembang.
+            </h2>
           </div>
-          <div className="lg:pt-2">
-            <p className="text-base leading-7 text-muted">Website ini disiapkan sebagai pusat informasi tentang Desa Dirgahayu, mulai dari profil dan pemerintahan hingga potensi wilayah dan kegiatan masyarakat.</p>
-            <p className="mt-4 text-sm leading-6 text-muted">Informasi akan dimuat setelah dikumpulkan dan diverifikasi bersama pemerintah desa.</p>
-            <Link href="/profil" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-hover">Jelajahi profil desa<ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="flex flex-col justify-end lg:pb-1">
+            <p className="max-w-2xl text-base leading-8 text-[#536258]">
+              Desa Dirgahayu berada di Kecamatan Kadipaten, Kabupaten
+              Tasikmalaya, Jawa Barat. Website ini menjadi ruang untuk mengenal
+              lebih dekat profil desa, pemerintahan, wilayah, serta berbagai
+              kegiatan dan potensi masyarakat.
+            </p>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-[#718076]">
+              Informasi publik ditampilkan berdasarkan data yang telah
+              dihimpun dan diverifikasi bersama pemerintah desa.
+            </p>
+            <Link
+              href="/profil"
+              className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#315b43] pb-2 text-sm font-semibold text-[#204b34] transition-colors hover:text-[#66836b]"
+            >
+              Baca profil Desa Dirgahayu <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="bg-surface py-14 sm:py-16">
+      {/* DUSUN */}
+      <section className="bg-[#153f2d] py-20 text-white sm:py-28">
         <div className="container-page">
-          <SectionHeading eyebrow="Data desa" title="Sekilas Desa Dirgahayu" description="Angka publik hanya akan ditampilkan setelah diverifikasi dari sumber resmi." />
-          <div className="mb-5 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/20 bg-white/10 p-5 sm:p-6">
-              <p className="font-heading text-5xl font-semibold tracking-[-0.06em] text-white">{dusuns.length}</p>
-              <p className="mt-1 text-sm font-medium text-white/75">Dusun</p>
-            </div>
-            {profile?.populationTotal !== null && profile?.populationTotal !== undefined && <div className="rounded-xl border border-border bg-white p-5 sm:p-6">
-              <p className="font-heading text-4xl font-semibold tracking-[-0.04em] text-primary">{new Intl.NumberFormat("id-ID").format(profile.populationTotal)}</p>
-              <p className="mt-1 text-sm font-medium text-ink">Penduduk</p>
-            </div>}
-          </div>
-          <EmptyState title="Statistik lainnya belum tersedia" description="Data jumlah penduduk, rumah tangga, kelompok tani, dan UMKM belum tersedia untuk dipublikasikan." />
-        </div>
-      </section>
-
-      <section className="bg-[#f6f6f1] py-14 sm:py-20">
-        <div className="container-page">
-          <SectionHeading eyebrow="Pemerintahan" title="Pemerintahan Desa" description="Kenali susunan pemerintahan dan perangkat Desa Dirgahayu." action={{ label: "Lihat pemerintahan", href: "/pemerintahan" }} />
-          <div className="max-w-xl"><VillageLeaderCard leader={leader} /></div>
-        </div>
-      </section>
-
-      <section className="bg-[#e8ede4] py-14 sm:py-20">
-        <div className="container-page">
-        <SectionHeading eyebrow="Kabar desa" title="Berita & Pengumuman" description="Informasi terbaru dari pemerintah dan masyarakat Desa Dirgahayu." action={{ label: "Lihat semua informasi", href: "/berita" }} />
-        {recentUpdates.length ? <div className="grid gap-4 md:grid-cols-3">{recentUpdates.map((item) => <article key={`${item.kind}-${item.slug}`} className="rounded-xl border border-border bg-white p-5">
-          <p className="text-xs font-semibold text-secondary">{item.kind}{item.publishedAt ? ` · ${new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(item.publishedAt)}` : ""}</p>
-          <h3 className="font-heading mt-3 text-lg font-semibold text-ink">{item.title}</h3>
-          {item.summary && <p className="mt-2 text-sm leading-6 text-muted">{item.summary}</p>}
-          <Link href={item.href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Baca informasi<ArrowRight size={15} aria-hidden="true" /></Link>
-        </article>)}</div> : <EmptyState title="Belum ada berita untuk ditampilkan" description="Berita dan pengumuman akan muncul di sini setelah disiapkan dan disetujui untuk publikasi." />}
-        </div>
-      </section>
-
-      <section className="bg-sage/55 py-14 sm:py-16">
-        <div className="container-page">
-          <SectionHeading eyebrow="Dokumentasi" title="Galeri Desa" description="Foto kegiatan dan dokumentasi desa akan ditampilkan dengan izin publikasi yang sesuai." action={{ label: "Buka galeri", href: "/galeri" }} />
-          {galleries.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{galleries.slice(0, 3).map((item) => <figure key={item.id} className="overflow-hidden rounded-xl border border-border bg-white">
-            <div className="relative aspect-[4/3] bg-sage"><Image src={getPublicMediaUrl(item.imagePath)} alt={item.altText} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" unoptimized className="object-cover" /></div>
-            <figcaption className="p-4"><p className="font-heading font-semibold text-ink">{item.title}</p>{item.description && <p className="mt-1 text-sm text-muted">{item.description}</p>}</figcaption>
-          </figure>)}</div> : <EmptyState title="Belum ada foto yang dipublikasikan" description="Galeri akan diisi dengan dokumentasi Desa Dirgahayu yang telah diverifikasi dan disetujui untuk ditampilkan." />}
-        </div>
-      </section>
-
-      <section className="container-page py-14 sm:py-16">
-        <SectionHeading eyebrow="Lokasi" title="Temukan Desa Dirgahayu" />
-        <div className="rounded-xl border border-border bg-surface p-5 sm:p-7">
-          <div className="flex items-start gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-sage text-primary"><MapPin size={20} aria-hidden="true" /></span>
+          <div className="mb-12 grid gap-6 lg:grid-cols-[1fr_0.65fr] lg:items-end">
             <div>
-              <h3 className="font-heading font-semibold text-ink">Desa Dirgahayu</h3>
-              <p className="mt-1 text-sm leading-6 text-muted">{profile?.officeAddress ?? "Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat"}</p>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{profile?.officeHours ?? "Peta dan petunjuk lokasi akan ditambahkan setelah titik koordinat resmi desa dikonfirmasi."}</p>
+              <SectionLabel light>Wilayah desa</SectionLabel>
+              <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-white sm:text-5xl">
+                Dirgahayu, dari dekat.
+              </h2>
+            </div>
+            <div className="flex flex-col items-start gap-5">
+              <p className="max-w-lg text-sm leading-7 text-white/70">
+                Kenali wilayah dan lingkungan masyarakat melalui informasi
+                dusun yang telah tersedia.
+              </p>
+              <Link
+                href="/wilayah"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#c6d8c9]"
+              >
+                Lihat seluruh wilayah <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </div>
-          <AvailabilityNote>Alamat kantor, jam pelayanan, dan kanal kontak resmi belum tersedia untuk ditampilkan.</AvailabilityNote>
+
+          {dusuns.length ? (
+            <div className="grid gap-0 border-t border-white/20 sm:grid-cols-2 lg:grid-cols-3">
+              {dusuns.map((dusun, index) => (
+                <Link
+                  key={dusun.slug}
+                  href={`/wilayah/${dusun.slug}`}
+                  className="group flex min-h-44 flex-col justify-between border-b border-white/20 py-6 transition-colors hover:bg-white/10 sm:px-6 sm:first:pl-0 lg:min-h-48"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-heading text-sm tracking-[0.12em] text-white/45">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <ArrowUpRight
+                      size={18}
+                      className="text-white/55 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                      {dusun.name}
+                    </h3>
+                    {dusun.punduh && (
+                        <p className="mt-2 text-xs text-white/65">
+                        Punduh: {dusun.punduh}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Informasi wilayah belum tersedia"
+              description="Daftar dusun akan ditampilkan setelah data wilayah dipublikasikan oleh pemerintah desa."
+            />
+          )}
+        </div>
+      </section>
+
+      {/* POTENTIALS */}
+      <section className="bg-[#e8ede4] py-20 sm:py-28">
+        <div className="container-page">
+          <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div>
+              <SectionLabel>Potensi desa</SectionLabel>
+              <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
+                Tumbuh dari tanah, berkembang bersama warga.
+              </h2>
+            </div>
+            <Link
+              href="/pertanian"
+              className="inline-flex w-fit items-center gap-2 pb-1 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+            >
+              Jelajahi potensi <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {potentials.length ? (
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {potentials.slice(0, 3).map((item, index) => (
+                <Link
+                  href="/pertanian"
+                  key={item.id}
+                  className="group block bg-white"
+                >
+                  <div className="relative aspect-[5/4] overflow-hidden bg-[#d8e1d5]">
+                    {item.imagePath ? (
+                      <Image
+                        src={getPublicMediaUrl(item.imagePath)}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-[#dce5d8]">
+                        <Sprout size={42} strokeWidth={1} className="text-[#64816a]" aria-hidden="true" />
+                      </div>
+                    )}
+                    <span className="absolute left-4 top-4 bg-[#153f2d] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white">
+                      {item.category || "Potensi desa"}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-4 px-5 py-5">
+                    <div>
+                      <h3 className="font-heading text-xl font-semibold tracking-[-0.03em] text-[#203c2b]">
+                        {item.title}
+                      </h3>
+                      {item.description && (
+                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#718076]">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                    <span className="mt-1 text-[#66836b]">
+                      <ArrowUpRight size={18} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <span className="sr-only">Lihat informasi potensi desa {item.title}</span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="flex min-h-64 flex-col justify-between bg-[#153f2d] p-7 text-white sm:p-9">
+                <Sprout size={28} strokeWidth={1.3} className="text-[#c6a45b]" aria-hidden="true" />
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/60">Pertanian</p>
+                  <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em]">Potensi yang dirawat bersama.</h3>
+                </div>
+              </div>
+              <div className="flex min-h-64 flex-col justify-between bg-[#d9e2d5] p-7 text-[#203c2b] sm:p-9">
+                <Users size={28} strokeWidth={1.3} className="text-[#54775b]" aria-hidden="true" />
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6b7d6d]">Masyarakat</p>
+                  <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em]">Kekuatan tumbuh dari warga.</h3>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* UMKM */}
+      <section className="bg-[#f1f2ec] py-20 sm:py-28">
+        <div className="container-page grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
+          <div>
+            <SectionLabel>Usaha masyarakat</SectionLabel>
+            <h2 className="font-heading text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
+              Karya lokal, cerita yang layak dikenal.
+            </h2>
+            <p className="mt-6 max-w-md text-sm leading-7 text-[#68756c]">
+              Temukan usaha dan produk masyarakat Desa Dirgahayu yang telah
+              terdaftar dan disetujui untuk ditampilkan.
+            </p>
+            <Link
+              href="/umkm"
+              className="mt-8 inline-flex items-center gap-3 border-b border-[#315b43] pb-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+            >
+              Lihat direktori UMKM <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="border-t border-[#d9e0d7]">
+            {businesses.length ? (
+              businesses.slice(0, 4).map((business, index) => (
+                <Link
+                  href={`/umkm/${business.slug}`}
+                  key={business.id}
+                  className="group flex items-center gap-4 border-b border-[#d9e0d7] py-5 sm:gap-6"
+                >
+                  <span className="font-heading w-7 shrink-0 text-xs text-[#9aa69a]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="relative size-16 shrink-0 overflow-hidden bg-[#dce5d8] sm:size-20">
+                    {business.photoPath ? (
+                      <Image
+                        src={getPublicMediaUrl(business.photoPath)}
+                        alt={business.businessName}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center">
+                        <Store size={23} strokeWidth={1.3} className="text-[#64816a]" aria-hidden="true" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-heading truncate text-lg font-semibold tracking-[-0.03em] text-[#203c2b] sm:text-xl">
+                      {business.businessName}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#788579]">
+                      {[business.category, business.dusun?.name ? `Dusun ${business.dusun.name}` : null]
+                        .filter(Boolean)
+                        .join(" · ") || "Usaha masyarakat"}
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    size={18}
+                    className="shrink-0 text-[#66836b] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))
+            ) : (
+              <div className="py-8">
+                <EmptyState
+                  title="Direktori UMKM sedang disiapkan"
+                  description="Informasi usaha masyarakat akan ditampilkan setelah data dan persetujuan publikasi tersedia."
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* GOVERNMENT */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="container-page grid gap-8 border-y border-[#e0e6de] py-9 sm:grid-cols-[1fr_1fr] sm:items-center sm:py-12">
+          <div>
+            <SectionLabel>Pemerintahan desa</SectionLabel>
+            <h2 className="font-heading max-w-lg text-3xl font-semibold leading-tight tracking-[-0.045em] text-[#1b3025] sm:text-4xl">
+              Mengenal mereka yang melayani masyarakat.
+            </h2>
+          </div>
+          <div className="flex flex-col gap-5 sm:items-start sm:border-l sm:border-[#e0e6de] sm:pl-10">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#728174]">
+                {leader?.positionTitle ?? "Kepala Desa"}
+              </p>
+              <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-[#203c2b]">
+                {leader?.fullName ?? "Informasi belum tersedia"}
+              </p>
+            </div>
+            <Link
+              href="/pemerintahan"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+            >
+              Lihat struktur pemerintahan <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* NEWS */}
+      <section className="bg-[#e8ede4] py-20 sm:py-28">
+        <div className="container-page">
+          <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <SectionLabel>Kabar dari desa</SectionLabel>
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
+                Cerita dan informasi terbaru.
+              </h2>
+            </div>
+            <Link
+              href="/berita"
+              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+            >
+              Semua informasi <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {recentUpdates.length ? (
+            <div className="grid gap-0 border-t border-[#cfd9ce] md:grid-cols-3">
+              {recentUpdates.map((item, index) => (
+                <article
+                  key={`${item.kind}-${item.slug}`}
+                  className="flex min-h-64 flex-col border-b border-[#cfd9ce] py-6 md:px-6 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-l-[#cfd9ce]"
+                >
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#54745b]">
+                    <CalendarDays size={13} aria-hidden="true" />
+                    {item.kind}
+                  </div>
+                  {item.publishedAt && (
+                    <p className="mt-3 text-xs text-[#7a887b]">{formatDate(item.publishedAt)}</p>
+                  )}
+                  <h3 className="font-heading mt-4 text-xl font-semibold leading-snug tracking-[-0.035em] text-[#203c2b]">
+                    {item.title}
+                  </h3>
+                  {item.summary && (
+                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#6c7a6e]">
+                      {item.summary}
+                    </p>
+                  )}
+                  <Link
+                    href={item.href}
+                    className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+                  >
+                    Baca selengkapnya <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Belum ada informasi terbaru"
+              description="Berita dan pengumuman akan muncul di sini setelah dipublikasikan."
+            />
+          )}
+        </div>
+      </section>
+
+      {/* GALLERY */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="container-page">
+          <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <SectionLabel>Dokumentasi</SectionLabel>
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
+                Potret kehidupan Dirgahayu.
+              </h2>
+            </div>
+            <Link
+              href="/galeri"
+              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+            >
+              Buka galeri <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          {galleries.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {galleries.slice(0, 3).map((item, index) => (
+                <figure
+                  key={item.id}
+                  className={`group relative overflow-hidden bg-[#dce5d8] ${
+                    index === 0 ? "sm:row-span-2 sm:min-h-[440px]" : "min-h-52"
+                  }`}
+                >
+                  <div className={`relative ${index === 0 ? "h-full min-h-[440px]" : "aspect-[5/3]"}`}>
+                    <Image
+                      src={getPublicMediaUrl(item.imagePath)}
+                      alt={item.altText}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      unoptimized
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#10291e]/65 via-transparent to-transparent" />
+                    <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white">
+                      <p className="font-heading text-lg font-semibold">{item.title}</p>
+                      {item.description && (
+                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-white/75">
+                          {item.description}
+                        </p>
+                      )}
+                    </figcaption>
+                  </div>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Galeri sedang disiapkan"
+              description="Dokumentasi desa akan ditampilkan setelah foto disetujui untuk publikasi."
+            />
+          )}
+        </div>
+      </section>
+
+      {/* LOCATION / CLOSING */}
+      <section className="bg-[#153f2d] py-16 text-white sm:py-20">
+        <div className="container-page grid gap-10 lg:grid-cols-[1fr_0.7fr] lg:items-end">
+          <div>
+            <SectionLabel light>Temukan kami</SectionLabel>
+            <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.055em] sm:text-6xl">
+              Mari mengenal Desa Dirgahayu lebih dekat.
+            </h2>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-white/70">
+              {profile?.officeAddress ??
+                "Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat."}
+            </p>
+          </div>
+          <div className="border-t border-white/25 pt-6 lg:justify-self-end lg:border-l lg:border-t-0 lg:pl-8">
+            <div className="flex items-start gap-3">
+              <MapPin size={20} className="mt-1 shrink-0 text-[#c6a45b]" aria-hidden="true" />
+              <div>
+                <p className="font-heading text-xl font-semibold">Desa Dirgahayu</p>
+                <p className="mt-2 max-w-xs text-sm leading-6 text-white/65">
+                  Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/kontak"
+              className="mt-7 inline-flex min-h-12 items-center gap-3 border border-white/25 bg-[#286b4b] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#347a57]"
+            >
+              Informasi kontak <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
     </>

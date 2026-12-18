@@ -128,10 +128,7 @@ Use a natural green-based color system.
 
 ## 3.3 Typography
 
-Use:
-
-- **Plus Jakarta Sans:** Headings and prominent titles.
-- **Inter:** Body text, descriptions, forms, and tables.
+Use **Montserrat** throughout the website, including headings, body text, navigation, forms, and admin screens.
 
 Typography hierarchy:
 

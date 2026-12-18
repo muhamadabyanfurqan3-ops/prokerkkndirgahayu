@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { LogIn, Menu, X } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
 
 const navigation = [
@@ -42,6 +42,14 @@ export function SiteNav() {
               {item.label}
             </Link>
           ))}
+          <Link
+            href="/admin/login"
+            aria-label="Login admin"
+            title="Login admin"
+            className="ml-1 inline-flex size-10 items-center justify-center rounded-full border border-border text-primary transition-colors hover:border-primary hover:bg-sage"
+          >
+            <LogIn size={18} aria-hidden="true" />
+          </Link>
         </nav>
 
         <button
@@ -70,6 +78,14 @@ export function SiteNav() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/admin/login"
+              onClick={() => setOpen(false)}
+              className="mt-2 flex min-h-12 items-center gap-3 rounded-lg border-t border-border px-3 pt-2 text-sm font-semibold text-primary"
+            >
+              <LogIn size={18} aria-hidden="true" />
+              Login Admin
+            </Link>
           </div>
         </nav>
       )}
