@@ -12,8 +12,8 @@ async function main() {
     ["palumbungan", "Palumbungan", "Pak Hendi"],
     ["gebrong", "Gebrong", "Bu Nining"],
     ["cilongkeang", "Cilongkeang", "Yaya Rohana"],
-    ["trowek", "Trowek", "Deny"],
-    ["cipeusing", "Cipeusing", "Risma"],
+    ["trowek", "Trowek", "Deni"],
+    ["cipeusing", "Cipeusing", "Bu Risma"],
     ["cijontang", "Cijontang", "Mak Edah"],
   ];
   const dusunRecords = [];
@@ -30,12 +30,17 @@ async function main() {
     create: { slug: "asep-budi-wahyudin", fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa", status: "published", publishedAt: new Date() },
     update: { fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa", status: "published", publishedAt: new Date() },
   });
+  await prisma.official.upsert({
+    where: { slug: "dewi-sekretaris-desa" },
+    create: { slug: "dewi-sekretaris-desa", fullName: "Ibu Dewi", positionTitle: "Sekretaris Desa", status: "published", publishedAt: new Date() },
+    update: { fullName: "Ibu Dewi", positionTitle: "Sekretaris Desa", status: "published", publishedAt: new Date() },
+  });
   for (const [slug, fullName, dusunSlug] of [
     ["punduh-palumbungan", "Pak Hendi", "palumbungan"],
     ["punduh-gebrong", "Bu Nining", "gebrong"],
     ["punduh-cilongkeang", "Yaya Rohana", "cilongkeang"],
-    ["punduh-trowek", "Deny", "trowek"],
-    ["punduh-cipeusing", "Risma", "cipeusing"],
+    ["punduh-trowek", "Deni", "trowek"],
+    ["punduh-cipeusing", "Bu Risma", "cipeusing"],
     ["punduh-cijontang", "Mak Edah", "cijontang"],
   ]) {
     const dusun = dusunRecords.find((record) => record.slug === dusunSlug);
@@ -44,6 +49,22 @@ async function main() {
       where: { slug },
       create: { slug, fullName, positionTitle: "Punduh", dusunId: dusun.id, status: "published", publishedAt: new Date() },
       update: { fullName, positionTitle: "Punduh", dusunId: dusun.id, status: "published", publishedAt: new Date() },
+    });
+  }
+  for (const [slug, fullName, dusunSlug] of [
+    ["ketua-kt-palumbungan", "Pak Misbah", "palumbungan"],
+    ["ketua-kt-trowek", "Pak Ujang", "trowek"],
+    ["ketua-kt-cilongkeang", "Pak Itang", "cilongkeang"],
+    ["ketua-kt-cijontang", "Ibu Edah", "cijontang"],
+    ["ketua-kt-gebrong", "Pak Enjang", "gebrong"],
+    ["ketua-kt-cipeusing", "Pak Ana", "cipeusing"],
+  ]) {
+    const dusun = dusunRecords.find((record) => record.slug === dusunSlug);
+    if (!dusun) throw new Error(`Dusun ${dusunSlug} tidak ditemukan.`);
+    await prisma.official.upsert({
+      where: { slug },
+      create: { slug, fullName, positionTitle: "Ketua Kelompok Tani", dusunId: dusun.id, status: "published", publishedAt: new Date() },
+      update: { fullName, positionTitle: "Ketua Kelompok Tani", dusunId: dusun.id, status: "published", publishedAt: new Date() },
     });
   }
   for (const [slug, name] of [

@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { AvailabilityNote, EmptyState, SectionHeading } from "@/components/public/page-elements";
-import { DusunDirectory } from "@/components/public/dusun-directory";
 import { VillageLeaderCard } from "@/components/public/village-leadership";
 import { getPublishedAnnouncements, getPublishedDusuns, getPublishedGalleries, getPublishedNews, getPublishedVillageLeader, getPublishedVillageProfile } from "@/services/public-content";
 import { getPublicMediaUrl } from "@/lib/media-url";
@@ -39,7 +38,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10291e]/95 via-[#10291e]/45 to-[#10291e]/10" aria-hidden="true" />
           <div className="w-full px-6 pb-8 pt-24 sm:px-10 sm:pb-12 lg:px-16 lg:pb-14">
             <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#143b2c]/45 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
                 <ShieldCheck size={15} aria-hidden="true" /> Portal informasi desa
               </p>
               <h1 className="font-heading mt-6 max-w-2xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">
@@ -83,9 +82,9 @@ export default async function HomePage() {
         <div className="container-page">
           <SectionHeading eyebrow="Data desa" title="Sekilas Desa Dirgahayu" description="Angka publik hanya akan ditampilkan setelah diverifikasi dari sumber resmi." />
           <div className="mb-5 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-border bg-white p-5 sm:p-6">
-              <p className="font-heading text-4xl font-semibold tracking-[-0.04em] text-primary">{dusuns.length}</p>
-              <p className="mt-1 text-sm font-medium text-ink">Dusun</p>
+            <div className="rounded-xl border border-white/20 bg-white/10 p-5 sm:p-6">
+              <p className="font-heading text-5xl font-semibold tracking-[-0.06em] text-white">{dusuns.length}</p>
+              <p className="mt-1 text-sm font-medium text-white/75">Dusun</p>
             </div>
             {profile?.populationTotal !== null && profile?.populationTotal !== undefined && <div className="rounded-xl border border-border bg-white p-5 sm:p-6">
               <p className="font-heading text-4xl font-semibold tracking-[-0.04em] text-primary">{new Intl.NumberFormat("id-ID").format(profile.populationTotal)}</p>
@@ -96,19 +95,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-page py-14 sm:py-16">
-        <SectionHeading eyebrow="Pemerintahan" title="Pemerintahan Desa" description="Kenali susunan pemerintahan dan perangkat Desa Dirgahayu." action={{ label: "Lihat pemerintahan", href: "/pemerintahan" }} />
-        <div className="max-w-xl"><VillageLeaderCard leader={leader} /></div>
-      </section>
-
-      <section className="bg-sage/55 py-14 sm:py-16">
-        <div className="container-page relative">
-          <SectionHeading eyebrow="Wilayah desa" title="Wilayah & Dusun" description="Enam dusun di Desa Dirgahayu." action={{ label: "Jelajahi wilayah", href: "/wilayah" }} />
-          <DusunDirectory dusuns={dusuns} />
+      <section className="bg-[#f6f6f1] py-14 sm:py-20">
+        <div className="container-page">
+          <SectionHeading eyebrow="Pemerintahan" title="Pemerintahan Desa" description="Kenali susunan pemerintahan dan perangkat Desa Dirgahayu." action={{ label: "Lihat pemerintahan", href: "/pemerintahan" }} />
+          <div className="max-w-xl"><VillageLeaderCard leader={leader} /></div>
         </div>
       </section>
 
-      <section className="container-page py-14 sm:py-16">
+      <section className="bg-[#e8ede4] py-14 sm:py-20">
+        <div className="container-page">
         <SectionHeading eyebrow="Kabar desa" title="Berita & Pengumuman" description="Informasi terbaru dari pemerintah dan masyarakat Desa Dirgahayu." action={{ label: "Lihat semua informasi", href: "/berita" }} />
         {recentUpdates.length ? <div className="grid gap-4 md:grid-cols-3">{recentUpdates.map((item) => <article key={`${item.kind}-${item.slug}`} className="rounded-xl border border-border bg-white p-5">
           <p className="text-xs font-semibold text-secondary">{item.kind}{item.publishedAt ? ` · ${new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(item.publishedAt)}` : ""}</p>
@@ -116,6 +111,7 @@ export default async function HomePage() {
           {item.summary && <p className="mt-2 text-sm leading-6 text-muted">{item.summary}</p>}
           <Link href={item.href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Baca informasi<ArrowRight size={15} aria-hidden="true" /></Link>
         </article>)}</div> : <EmptyState title="Belum ada berita untuk ditampilkan" description="Berita dan pengumuman akan muncul di sini setelah disiapkan dan disetujui untuk publikasi." />}
+        </div>
       </section>
 
       <section className="bg-sage/55 py-14 sm:py-16">

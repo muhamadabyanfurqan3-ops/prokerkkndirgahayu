@@ -85,7 +85,7 @@ Use the following technology stack unless an existing project constraint require
 
 The website must follow a:
 
-**Modern Government — Clean, Professional, Trustworthy, and Informative.**
+**Modern Government with an editorial, nature-led visual style.** Keep the official, trustworthy character, while using the confident typography, immersive landscape photography, deep forest greens, warm off-white surfaces, and generous editorial spacing seen in the Fairventures reference. Treat that site as visual inspiration only; do not copy its brand, text, imagery, or partner marks.
 
 The visual identity should communicate:
 
@@ -95,7 +95,7 @@ The visual identity should communicate:
 - Agricultural potential.
 - Transparency and accessibility.
 
-Avoid designs that look like an e-commerce website, corporate landing page, or generic tourism template.
+Avoid generic tourism templates, decorative filler, fabricated village information, and unapproved third-party imagery. Use real village assets supplied for this project and keep public information factual.
 
 The website should feel like a legitimate Indonesian village government portal.
 
@@ -105,11 +105,11 @@ Use a natural green-based color system.
 
 | Token | Hex | Usage |
 |---|---|---|
-| Primary | #174B35 | Primary brand color |
-| Primary Hover | #103D2A | Hover and active states |
-| Secondary | #286B4B | Secondary actions |
-| Sage | #E7EFE7 | Soft backgrounds |
-| Background | #F7F8F5 | Main page background |
+| Primary | #153F2D | Primary brand color |
+| Primary Hover | #0E3022 | Hover and active states |
+| Secondary | #35694B | Secondary actions |
+| Sage | #E8EDE4 | Soft backgrounds |
+| Background | #F1F2EC | Warm neutral page background |
 | Surface | #FFFFFF | Cards and containers |
 | Text Primary | #202923 | Main text |
 | Text Secondary | #68756C | Supporting text |
@@ -121,6 +121,7 @@ Use a natural green-based color system.
 - Primary green should dominate navigation, primary buttons, and important visual elements.
 - White should be the main surface color.
 - Sage should be used for subtle section backgrounds.
+- Alternate warm neutral, sage, and deep forest-green sections to create clear visual rhythm; avoid an all-white page background.
 - Gold should be used sparingly.
 - Maintain sufficient contrast between text and background.
 - Avoid excessive gradients and saturated colors.
