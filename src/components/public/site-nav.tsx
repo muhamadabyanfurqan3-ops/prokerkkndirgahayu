@@ -11,7 +11,6 @@ const navigation = [
   { label: "Profil Desa", href: "/profil" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Potensi Desa", href: "/pertanian" },
-  { label: "Informasi", href: "/berita" },
   { label: "Kontak", href: "/kontak", icon: Phone },
 ];
 
