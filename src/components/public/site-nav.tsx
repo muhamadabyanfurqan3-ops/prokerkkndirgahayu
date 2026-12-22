@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LogIn, Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
 
 const navigation = [
   { label: "Beranda", href: "/" },
   { label: "Profil Desa", href: "/profil" },
-  { label: "Pemerintahan", href: "/pemerintahan" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Potensi Desa", href: "/pertanian" },
   { label: "Informasi", href: "/berita" },
-  { label: "Kontak", href: "/kontak" },
+  { label: "Kontak", href: "/kontak", icon: Phone },
 ];
 
 export function SiteNav() {
@@ -37,19 +36,12 @@ export function SiteNav() {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
+              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
             >
+              {item.icon && <item.icon size={15} strokeWidth={1.8} aria-hidden="true" />}
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/admin/login"
-            aria-label="Login admin"
-            title="Login admin"
-            className="ml-1 inline-flex size-10 items-center justify-center rounded-full border border-border text-primary transition-colors hover:border-primary hover:bg-sage"
-          >
-            <LogIn size={18} aria-hidden="true" />
-          </Link>
         </nav>
 
         <button
@@ -73,19 +65,12 @@ export function SiteNav() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`min-h-12 content-center rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
+                className={`flex min-h-12 items-center gap-2 rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
               >
+                {item.icon && <item.icon size={16} strokeWidth={1.8} aria-hidden="true" />}
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/admin/login"
-              onClick={() => setOpen(false)}
-              className="mt-2 flex min-h-12 items-center gap-3 rounded-lg border-t border-border px-3 pt-2 text-sm font-semibold text-primary"
-            >
-              <LogIn size={18} aria-hidden="true" />
-              Login Admin
-            </Link>
           </div>
         </nav>
       )}
