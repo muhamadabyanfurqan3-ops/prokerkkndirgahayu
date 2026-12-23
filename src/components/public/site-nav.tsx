@@ -11,7 +11,6 @@ const navigation = [
   { label: "Profil Desa", href: "/profil" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Potensi Desa", href: "/pertanian" },
-  { label: "Kontak", href: "/kontak" },
 ];
 
 export function SiteNav() {
@@ -33,17 +32,36 @@ export function SiteNav() {
           <VillageBrand />
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
-          {navigation.map((item) => (
+        <nav aria-label="Navigasi utama" className="hidden items-center lg:flex">
+          <div className="flex items-center gap-1">
+            {navigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${
+                  isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="ml-3 flex items-center gap-4">
+            <span className="h-5 w-px bg-ink/15" aria-hidden="true" />
             <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={`inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
+              href="/kontak"
+              aria-current={isActive("/kontak") ? "page" : undefined}
+              style={{ color: "#ffffff" }}
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-2 text-[13px] font-semibold !text-white shadow-sm transition-all hover:bg-primary/90 ${
+                isActive("/kontak") ? "ring-2 ring-primary/30 ring-offset-2" : ""
+              }`}
             >
-              {item.label}{item.label === "Kontak" && <Phone size={14} className="ml-1.5 shrink-0" aria-hidden="true" />}
+              <span>Kontak</span>
+              <Phone size={14} className="shrink-0" strokeWidth={2.2} aria-hidden="true" />
             </Link>
-          ))}
+          </div>
         </nav>
 
         <button
@@ -60,18 +78,35 @@ export function SiteNav() {
 
       {open && (
         <nav id="mobile-navigation" aria-label="Navigasi utama" className="border-t border-border bg-surface px-5 py-3 lg:hidden">
-          <div className="mx-auto flex max-w-[1200px] flex-col">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-1">
             {navigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`inline-flex min-h-12 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
+                className={`inline-flex min-h-12 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium ${
+                  isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"
+                }`}
               >
-                {item.label}{item.label === "Kontak" && <Phone size={14} className="ml-2 shrink-0" aria-hidden="true" />}
+                {item.label}
               </Link>
             ))}
+
+            <div className="mt-2 border-t border-border pt-3">
+              <Link
+                href="/kontak"
+                aria-current={isActive("/kontak") ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                style={{ color: "#ffffff" }}
+                className={`inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold !text-white shadow-sm transition-all hover:bg-primary/90 ${
+                  isActive("/kontak") ? "ring-2 ring-primary/30 ring-offset-2" : ""
+                }`}
+              >
+                <span>Kontak</span>
+                <Phone size={15} className="shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </nav>
       )}
