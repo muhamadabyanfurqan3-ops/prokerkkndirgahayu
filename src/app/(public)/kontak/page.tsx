@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 };
 
 const officeSchedule = [
-  { day: "Senin", start: "08:00", end: "16:00" },
-  { day: "Selasa", start: "08:00", end: "16:00" },
-  { day: "Rabu", start: "08:00", end: "16:00" },
-  { day: "Kamis", start: "08:00", end: "16:00" },
-  { day: "Jumat", start: "08:00", end: "16:00" },
+  { day: "Senin", start: "07:45", end: "14:30" },
+  { day: "Selasa", start: "07:45", end: "14:30" },
+  { day: "Rabu", start: "07:45", end: "14:30" },
+  { day: "Kamis", start: "07:45", end: "14:30" },
+  { day: "Jumat", start: "07:45", end: "13:00" },
   { day: "Sabtu", start: null, end: null },
   { day: "Minggu", start: null, end: null },
 ];
@@ -67,14 +67,9 @@ export default async function KontakPage() {
                 <span className="flex size-9 items-center justify-center rounded-full bg-[#edf2eb] text-[#153f2d]">
                   <Clock size={18} aria-hidden="true" />
                 </span>
-                <div>
-                  <h2 className="font-heading text-lg font-semibold text-[#183d2c]">
-                    Jam Kerja
-                  </h2>
-                  {profile?.officeHours && (
-                    <p className="text-xs text-muted">{profile.officeHours}</p>
-                  )}
-                </div>
+                <h2 className="font-heading text-lg font-semibold text-[#183d2c]">
+                  Jam Kerja
+                </h2>
               </div>
 
               <div className="p-5">
