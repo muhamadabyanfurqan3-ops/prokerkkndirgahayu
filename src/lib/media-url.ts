@@ -1,4 +1,5 @@
-export function getPublicMediaUrl(key: string) {
-  const publicBase = process.env.R2_PUBLIC_URL?.replace(/\/$/, "");
-  return publicBase ? `${publicBase}/${key}` : `/uploads/${key.split("/").map(encodeURIComponent).join("/")}`;
+/** Resolve media from the project's public directory for static hosting. */
+export function getPublicMediaUrl(path: string | null | undefined): string {
+  if (!path) return "/images/placeholder.svg";
+  return path.startsWith("/") ? path : `/${path}`;
 }

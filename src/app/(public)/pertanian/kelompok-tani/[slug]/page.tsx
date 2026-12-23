@@ -1,9 +1,14 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/public/page-elements";
-import { getPublishedFarmerGroup } from "@/services/public-content";
+import Link from "next/link";
+import { EmptyState, PageHeader } from "@/components/public/page-elements";
+import { getPublishedFarmerGroup, getPublishedFarmerGroups } from "@/services/public-content";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateStaticParams() {
+  const groups = await getPublishedFarmerGroups();
+  return groups.length ? groups.map(({ slug }) => ({ slug })) : [{ slug: "detail-belum-tersedia" }];
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -14,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function FarmerGroupDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const group = await getPublishedFarmerGroup(slug);
-  if (!group) notFound();
+  if (!group) return <><PageHeader title="Detail Kelompok Tani" description="Informasi kelompok tani Desa Dirgahayu." breadcrumbs={[{ label: "Pertanian", href: "/pertanian" }, { label: "Kelompok Tani", href: "/pertanian/kelompok-tani" }, { label: "Detail" }]} /><div className="container-page py-10 sm:py-14"><EmptyState title="Detail kelompok tani belum tersedia" description="Halaman ini siap menampilkan pengurus, dusun, dan komoditas setelah data kelompok tani terverifikasi ditambahkan ke konten website." /><Link href="/pertanian/kelompok-tani" className="mt-6 inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold text-primary hover:bg-sage">Kembali ke daftar kelompok tani</Link></div></>;
   const commodities = group.commodities.filter(({ commodity }) => commodity.status === "published");
   return <>
     <PageHeader title={group.name} description={group.description ?? "Informasi kelompok tani Desa Dirgahayu."} breadcrumbs={[{ label: "Pertanian", href: "/pertanian" }, { label: "Kelompok Tani", href: "/pertanian/kelompok-tani" }, { label: group.name }]} />

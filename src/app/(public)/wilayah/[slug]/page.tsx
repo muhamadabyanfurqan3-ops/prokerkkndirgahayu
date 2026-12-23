@@ -5,6 +5,11 @@ import { getPublishedDusun } from "@/services/public-content";
 
 type DusunPageProps = { params: Promise<{ slug: string }> };
 
+export async function generateStaticParams() {
+  const dusuns = await import("@/services/public-content").then(({ getPublishedDusuns }) => getPublishedDusuns());
+  return dusuns.map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: DusunPageProps): Promise<Metadata> {
   const { slug } = await params;
   const dusun = await getPublishedDusun(slug);

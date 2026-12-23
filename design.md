@@ -28,7 +28,7 @@ This is a custom-developed website, not a generic template.
 4. Document farmer groups and their agricultural commodities.
 5. Promote local businesses and UMKM.
 6. Provide public news, announcements, and village activities.
-7. Provide an administrative CMS for authorized village officials.
+7. Present verified village information through a statically generated website.
 8. Ensure the website remains maintainable after the KKN program ends.
 
 ## 1.3 Target Audience
@@ -44,21 +44,14 @@ This is a custom-developed website, not a generic template.
 
 # 2. Technology Stack
 
-Use the following technology stack unless an existing project constraint requires a justified alternative.
+The website is a static export. Use the following frontend stack:
 
 | Technology | Purpose |
 |---|---|
-| Next.js (App Router) | Frontend framework |
-| TypeScript | Programming language |
+| Next.js App Router static export | Static HTML generation |
+| TypeScript | Application code and content types |
 | Tailwind CSS | Styling |
-| PostgreSQL | Relational database |
-| Prisma ORM | Database access and migrations |
-| Auth.js | Authentication and session management |
-| Cloudflare R2 | Production image and document storage |
-| Local filesystem | Development file storage |
-| Next.js Server Actions and Route Handlers | Backend operations |
-| React Hook Form | Form management |
-| Zod | Input validation |
+| Local project files | Public images, documents, and verified content |
 | Lucide React | Icons |
 | GitHub | Version control |
 
@@ -70,10 +63,8 @@ Use the following technology stack unless an existing project constraint require
 - Use Client Components only when interactivity requires them.
 - Use reusable components.
 - Keep business logic separate from presentation.
-- Use server-side authorization for administrative operations.
-- Never expose database credentials, Auth.js secrets, or R2 credentials in client-side code.
-- Use environment variables for all secrets.
-- Enforce authentication and role-based authorization in server-side data operations.
+- Keep public content in typed source files and public assets in `public/`.
+- Do not add a database, authentication system, CMS, API, or secret environment variables.
 - Avoid unnecessary dependencies.
 - Follow consistent naming conventions.
 
@@ -128,7 +119,10 @@ Use a natural green-based color system.
 
 ## 3.3 Typography
 
-Use **Montserrat** throughout the website, including headings, body text, navigation, forms, and admin screens.
+Use:
+
+- **Plus Jakarta Sans:** Headings and prominent titles.
+- **Inter:** Body text, descriptions, forms, and tables.
 
 Typography hierarchy:
 
@@ -573,166 +567,15 @@ Use verified map coordinates or an official Google Maps location.
 
 ---
 
-# 6. Admin CMS
+# 6. Static Content & Assets
 
-## 6.1 Admin Routes
+The website is static and has no database, CMS, login, API, or runtime content service. Store verified content in typed source files under `src/services/` and images/documents in `public/`. Update content by editing those files, reviewing the change, and rebuilding/redeploying the site.
 
-```text
-/admin/
-├── login/
-└── dashboard/
-    ├── profil/
-    ├── pemerintahan/
-    ├── dusun/
-    ├── kelompok-tani/
-    ├── komoditas/
-    ├── umkm/
-    ├── berita/
-    ├── galeri/
-    ├── pengaturan/
-    └── admin/
-```
+Use only verified village information. Keep unpublished or unverified information out of public source files. Do not add credentials or private resident data. When information has not been supplied or verified, show an empty state rather than inventing a record.
 
-## 6.2 Dashboard Layout
+# 7. Static Site Architecture
 
-Use a separate admin design system.
-
-Layout:
-
-- Fixed or collapsible sidebar.
-- Top navigation bar.
-- Main content area.
-- Breadcrumb.
-- User profile and logout.
-- Responsive mobile navigation.
-
-The admin interface must prioritize usability and information density rather than decorative visuals.
-
-## 6.3 Dashboard Overview
-
-Display:
-
-- Total dusun.
-- Total farmer groups.
-- Total UMKM.
-- Total published news.
-- Recent content updates.
-- Quick actions.
-
-Statistics must be calculated from actual database records.
-
-## 6.4 CRUD Management
-
-Each management module should support:
-
-- Create.
-- Read.
-- Update.
-- Delete.
-- Search.
-- Filtering.
-- Pagination.
-- Form validation.
-- Confirmation before deletion.
-
-## 6.5 Admin Roles
-
-Implement role-based access control.
-
-Roles:
-
-### Super Admin
-
-- Full system access.
-- Manage administrators.
-- Manage website settings.
-- Manage all content.
-
-### Admin Desa
-
-- Manage village profile.
-- Manage officials.
-- Manage dusun.
-- Manage agriculture.
-- Manage UMKM.
-- Manage news and galleries.
-
-### Editor
-
-- Create and edit assigned content.
-- Manage articles and announcements.
-- No access to sensitive administrative settings.
-
-All permissions must be enforced server-side, not only by hiding interface elements.
-
-## 6.6 Content Publishing
-
-Content status:
-
-- Draft.
-- Published.
-- Archived.
-
-The CMS should provide:
-
-- Preview before publishing.
-- Publication date.
-- Author information.
-- Confirmation when deleting.
-- Clear success and error feedback.
-
----
-
-# 7. Database Architecture
-
-Use PostgreSQL with relational data structures.
-
-Recommended tables:
-
-```text
-village_profile
-officials
-dusuns
-farmer_groups
-commodities
-farmer_group_commodities
-umkm
-news
-news_categories
-galleries
-admin_users
-site_settings
-announcements
-village_potentials
-public_services
-```
-
-Use Prisma models as the application schema and version schema changes with Prisma migrations. Public queries must return only published records. Administrative queries and mutations must verify the Auth.js session, account status, role, and module permissions on the server. Do not rely on client-side checks for access control.
-
-### Main Relationships
-
-- One dusun can have multiple farmer groups.
-- One dusun can have multiple UMKM.
-- One farmer group belongs to one dusun.
-- One farmer group can have multiple commodities.
-- One commodity can be associated with multiple farmer groups.
-- Village officials may be associated with a dusun.
-- News articles have an author and category.
-
-Use UUID primary keys.
-
-Include standard timestamps:
-
-- `created_at`
-- `updated_at`
-
-Use appropriate foreign keys and database constraints.
-
-Use slugs for public-facing detail URLs.
-
-Avoid storing duplicated information when a relational reference is more appropriate.
-
----
+Use Next.js App Router with `output: "export"`. Dynamic route pages must declare `generateStaticParams` from local content. Build output is written to `out/` and can be hosted on any static web host. Do not use runtime server features, database clients, authentication, Server Actions, or Route Handlers.
 
 # 8. Responsive Design Requirements
 
@@ -810,8 +653,7 @@ Avoid unnecessary animations and distracting effects.
 - Use lazy loading for below-the-fold images.
 - Avoid unnecessarily large JavaScript bundles.
 - Use server rendering for public information pages.
-- Use caching and revalidation appropriately.
-- Avoid excessive database requests.
+- Generate pages at build time from local source content.
 
 ## SEO
 
@@ -842,18 +684,9 @@ Suggested description:
 
 Security is mandatory.
 
-- Use Auth.js for administrator authentication and session management.
-- Store admin credentials as strong password hashes in PostgreSQL; do not provide public registration.
-- Enforce role and module permissions in Server Actions and Route Handlers before every protected operation.
-- Restrict public reads to published content.
-- Restrict write operations to authorized roles.
-- Validate all input using Zod.
-- Validate uploaded file types and sizes.
-- Protect administrative routes.
-- Keep PostgreSQL, Auth.js, and R2 secrets server-side only.
-- Never commit `.env.local`.
+- Do not collect credentials or sensitive personal information.
+- Keep only approved public assets in `public/`.
 - Use HTTPS in production.
-- Implement database backups.
 - Avoid exposing personal or sensitive resident information.
 
 Do not build public access to population databases, NIK, KK, or other sensitive personal records.
@@ -889,82 +722,25 @@ Use consistent terminology, especially for official village administrative posit
 
 # 13. Development Guidelines for Codex
 
-When implementing this project, follow these instructions:
-
-1. Read this DESIGN.md before writing or modifying project code.
+1. Read this design specification before changing project code.
 2. Inspect the existing repository before making changes.
-3. Preserve existing working functionality.
-4. Do not overwrite existing configuration without checking it first.
-5. Follow the established design system.
-6. Build reusable components.
-7. Keep public pages separate from admin pages.
-8. Use typed database models.
-9. Use server-side authorization for protected operations.
-10. Do not create fake production data.
-11. Do not hardcode content that should be managed through the CMS.
-12. Do not implement every feature in one enormous component.
-13. Keep code modular and maintainable.
-14. Add appropriate loading, error, and empty states.
-15. Test functionality after implementing each major module.
-16. Document environment variables and setup instructions.
-17. Do not deploy without explicit approval.
+3. Preserve the current public design system and responsive behavior.
+4. Keep public pages and static content modular.
+5. Use typed content records in local source files.
+6. Do not invent village information or use fake production records.
+7. Keep the project free of database, CMS, authentication, and server API dependencies.
+8. Provide appropriate loading, empty, and error states.
+9. Verify the static build after major changes.
+10. Document static build and hosting instructions.
+11. Do not deploy without explicit approval.
 
 ### Implementation Priority
 
-Follow this order:
-
-**Phase 1 — Project Foundation**
-- Next.js setup.
-- TypeScript.
-- Tailwind CSS.
-- Folder structure.
-- Global design tokens.
-- Public layout.
-- Admin layout.
-
-**Phase 2 — Public Website**
-- Homepage.
-- Village profile.
-- Government structure.
-- Six dusun.
-- Agriculture.
-- Farmer groups.
-- UMKM.
-- News.
-- Gallery.
-- Contact.
-
-**Phase 3 — Backend**
-- PostgreSQL and Prisma configuration.
-- Prisma schema and database migrations.
-- Auth.js authentication and role-based authorization.
-- Local development storage and Cloudflare R2 production storage.
-- Server Actions and Route Handlers.
-
-**Phase 4 — CMS**
-- Dashboard.
-- Role management.
-- CRUD modules.
-- Publishing system.
-- Image management.
-
-**Phase 5 — Integration & Testing**
-- Connect public pages to database.
-- Integrate Maps.
-- Responsive testing.
-- Security testing.
-- SEO.
-- Performance.
-
-**Phase 6 — Deployment**
-- Production environment.
-- Domain configuration.
-- Backup.
-- Documentation.
-- Admin training.
-- Handover.
-
----
+1. Preserve the public website design and content.
+2. Maintain verified local content in typed source files.
+3. Generate dynamic paths at build time from local records.
+4. Review responsive behavior, accessibility, SEO, and static export output.
+5. Document build, deployment, and handover.
 
 # 14. Definition of Done
 

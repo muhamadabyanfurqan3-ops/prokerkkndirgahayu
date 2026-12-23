@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
 
 const navigation = [
   { label: "Beranda", href: "/" },
   { label: "Profil Desa", href: "/profil" },
+  { label: "Pemerintahan", href: "/pemerintahan" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Potensi Desa", href: "/pertanian" },
-  { label: "Kontak", href: "/kontak", icon: Phone },
+  { label: "Informasi", href: "/berita" },
+  { label: "Kontak", href: "/kontak" },
 ];
 
 export function SiteNav() {
@@ -19,7 +21,10 @@ export function SiteNav() {
   const pathname = usePathname();
 
   function isActive(href: string) {
-    return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    if (href === "/") return pathname === "/";
+    if (href === "/pertanian") return pathname.startsWith("/pertanian") || pathname.startsWith("/umkm");
+    if (href === "/berita") return pathname.startsWith("/berita") || pathname.startsWith("/pengumuman") || pathname.startsWith("/galeri");
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (
@@ -35,9 +40,8 @@ export function SiteNav() {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
+              className={`rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
             >
-              {item.icon && <item.icon size={15} strokeWidth={1.8} aria-hidden="true" />}
               {item.label}
             </Link>
           ))}
@@ -64,9 +68,8 @@ export function SiteNav() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex min-h-12 items-center gap-2 rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
+                className={`min-h-12 content-center rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
               >
-                {item.icon && <item.icon size={16} strokeWidth={1.8} aria-hidden="true" />}
                 {item.label}
               </Link>
             ))}

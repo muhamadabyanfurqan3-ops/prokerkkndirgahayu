@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const montserrat = localFont({ src: "./fonts/montserrat-variable.ttf", variable: "--font-montserrat", weight: "100 900", display: "swap" });
+const inter = localFont({ src: "./fonts/inter-latin.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
+const plusJakarta = localFont({ src: "./fonts/plus-jakarta-sans-latin.woff2", variable: "--font-plus-jakarta", weight: "200 800", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id">
-      <body className={montserrat.variable}>{children}</body>
+      <body className={`${inter.variable} ${plusJakarta.variable}`}>{children}</body>
     </html>
   );
 }

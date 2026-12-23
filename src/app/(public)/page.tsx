@@ -5,16 +5,19 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  CalendarDays,
   MapPin,
   Sprout,
   Store,
   Users,
 } from "lucide-react";
 import {
+  getPublishedAnnouncements,
   getPublishedBusinesses,
   getPublishedDusuns,
   getPublishedFarmerGroups,
   getPublishedGalleries,
+  getPublishedNews,
   getPublishedPotentials,
   getPublishedVillageLeader,
   getPublishedVillageProfile,
@@ -27,6 +30,14 @@ export const metadata: Metadata = {
   description:
     "Portal informasi Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.",
 };
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
 
 function SectionLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -42,15 +53,67 @@ function SectionLabel({ children, light = false }: { children: React.ReactNode; 
 }
 
 export default async function HomePage() {
-  const [dusuns, leader, profile, galleries, potentials, businesses, farmerGroups] = await Promise.all([
+  const [
+    dusuns,
+    leader,
+    profile,
+    news,
+    announcements,
+    galleries,
+    potentials,
+    businesses,
+    farmerGroups,
+  ] = await Promise.all([
     getPublishedDusuns(),
     getPublishedVillageLeader(),
     getPublishedVillageProfile(),
+    getPublishedNews(3),
+    getPublishedAnnouncements(3),
     getPublishedGalleries(),
     getPublishedPotentials(),
     getPublishedBusinesses(),
     getPublishedFarmerGroups(),
   ]);
+
+  const recentUpdates = [
+    ...news.map((item) => ({
+      ...item,
+      kind: "Berita",
+      href: `/berita/${item.slug}`,
+      summary: item.excerpt,
+    })),
+    ...announcements.map((item) => ({
+      ...item,
+      kind: "Pengumuman",
+      href: `/pengumuman/${item.slug}`,
+      summary: item.summary,
+    })),
+  ]
+    .sort(
+      (left, right) =>
+        (right.publishedAt?.getTime() ?? 0) -
+        (left.publishedAt?.getTime() ?? 0),
+    )
+    .slice(0, 3);
+
+  const statistics = [
+    { value: dusuns.length, label: "Dusun", icon: MapPin },
+    ...(profile?.populationTotal != null
+      ? [
+          {
+            value: new Intl.NumberFormat("id-ID").format(profile.populationTotal),
+            label: "Penduduk",
+            icon: Users,
+          },
+        ]
+      : []),
+    ...(farmerGroups.length
+      ? [{ value: farmerGroups.length, label: "Kelompok tani", icon: Sprout }]
+      : []),
+    ...(businesses.length
+      ? [{ value: businesses.length, label: "UMKM terpublikasi", icon: Store }]
+      : []),
+  ].filter((item) => item.value !== 0);
 
   return (
     <>
@@ -81,9 +144,11 @@ export default async function HomePage() {
               Website Resmi Desa Dirgahayu
             </p>
             <h1 className="font-heading max-w-4xl text-[clamp(3.25rem,8vw,7.6rem)] font-semibold leading-[0.96] tracking-[-0.075em]">
-              Tumbuh bersama,
+              Desa yang tumbuh,
               <br />
-              <span className="text-[#d7dfd1]">membangun Dirgahayu.</span>
+              <span className="text-[#d7dfd1]">masyarakat yang</span>
+              <br />
+              menghidupi.
             </h1>
             <p className="mt-8 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
               Mengenal lebih dekat kehidupan, pemerintahan, dan potensi Desa
@@ -92,7 +157,7 @@ export default async function HomePage() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="#jelajahi"
-                className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#174b35] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#103d2a]"
+                className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#e9eee5] px-6 text-sm font-semibold text-[#153f2d] transition-colors hover:bg-white"
               >
                 Jelajahi desa <ArrowDown size={16} aria-hidden="true" />
               </Link>
@@ -145,24 +210,67 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* VERIFIED DATA */}
+      <section className="bg-[#153f2d] py-14 text-white sm:py-20">
+        <div className="container-page">
+          <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <SectionLabel light>Dalam angka</SectionLabel>
+              <h2 className="font-heading max-w-xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
+                Sekilas tentang desa kami.
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-6 text-white/65">
+              Data yang ditampilkan bersumber dari informasi desa yang telah
+              dipublikasikan.
+            </p>
+          </div>
+          {statistics.length ? (
+            <div className="grid border-t border-white/20 sm:grid-cols-2 lg:grid-cols-4">
+              {statistics.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.label}
+                    className="flex min-h-36 items-start justify-between border-b border-white/20 py-7 sm:border-r sm:px-6 sm:first:pl-0 lg:border-b-0"
+                  >
+                    <div>
+                      <p className="font-heading text-5xl font-semibold tracking-[-0.065em] sm:text-6xl">
+                        {item.value}
+                      </p>
+                      <p className="mt-3 text-sm text-white/65">{item.label}</p>
+                    </div>
+                    <Icon size={20} strokeWidth={1.4} className="mt-2 text-[#c6a45b]" aria-hidden="true" />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="border-t border-white/20 pt-6 text-sm text-white/70">
+              Data desa belum tersedia untuk ditampilkan.
+            </p>
+          )}
+        </div>
+      </section>
+
       {/* DUSUN */}
-      <section className="bg-[#153f2d] py-20 text-white sm:py-28">
+      <section className="bg-white py-20 sm:py-28">
         <div className="container-page">
           <div className="mb-12 grid gap-6 lg:grid-cols-[1fr_0.65fr] lg:items-end">
             <div>
-              <SectionLabel light>Wilayah desa</SectionLabel>
-              <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-white sm:text-5xl">
+              <SectionLabel>Wilayah desa</SectionLabel>
+              <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
                 Dirgahayu, dari dekat.
               </h2>
             </div>
             <div className="flex flex-col items-start gap-5">
-              <p className="max-w-lg text-sm leading-7 text-white/70">
+              <p className="max-w-lg text-sm leading-7 text-[#68756c]">
                 Kenali wilayah dan lingkungan masyarakat melalui informasi
                 dusun yang telah tersedia.
               </p>
               <Link
                 href="/wilayah"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#c6d8c9]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
               >
                 Lihat seluruh wilayah <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
@@ -170,29 +278,29 @@ export default async function HomePage() {
           </div>
 
           {dusuns.length ? (
-            <div className="grid gap-0 border-t border-white/20 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-0 border-t border-[#dfe5dc] sm:grid-cols-2 lg:grid-cols-3">
               {dusuns.map((dusun, index) => (
                 <Link
                   key={dusun.slug}
                   href={`/wilayah/${dusun.slug}`}
-                  className="group flex min-h-44 flex-col justify-between border-b border-white/20 py-6 transition-colors hover:bg-white/10 sm:px-6 sm:first:pl-0 lg:min-h-48"
+                  className="group flex min-h-44 flex-col justify-between border-b border-[#dfe5dc] py-6 transition-colors hover:bg-[#f5f6f1] sm:px-6 sm:first:pl-0 lg:min-h-48"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-heading text-sm tracking-[0.12em] text-white/45">
+                    <span className="font-heading text-sm tracking-[0.12em] text-[#a0aa9f]">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <ArrowUpRight
                       size={18}
-                      className="text-white/55 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+                      className="text-[#819083] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </div>
                   <div>
-                    <h3 className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <h3 className="font-heading text-2xl font-semibold tracking-[-0.04em] text-[#203c2b]">
                       {dusun.name}
                     </h3>
                     {dusun.punduh && (
-                        <p className="mt-2 text-xs text-white/65">
+                      <p className="mt-2 text-xs text-[#778278]">
                         Punduh: {dusun.punduh}
                       </p>
                     )}
@@ -216,7 +324,7 @@ export default async function HomePage() {
             <div>
               <SectionLabel>Potensi desa</SectionLabel>
               <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
-                Menjaga akar, menumbuhkan harapan.
+                Tumbuh dari tanah, berkembang bersama warga.
               </h2>
             </div>
             <Link
@@ -388,12 +496,70 @@ export default async function HomePage() {
               </p>
             </div>
             <Link
-              href="/profil"
+              href="/pemerintahan"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
             >
               Lihat struktur pemerintahan <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* NEWS */}
+      <section className="bg-[#e8ede4] py-20 sm:py-28">
+        <div className="container-page">
+          <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <SectionLabel>Kabar dari desa</SectionLabel>
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
+                Cerita dan informasi terbaru.
+              </h2>
+            </div>
+            <Link
+              href="/berita"
+              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+            >
+              Semua informasi <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {recentUpdates.length ? (
+            <div className="grid gap-0 border-t border-[#cfd9ce] md:grid-cols-3">
+              {recentUpdates.map((item, index) => (
+                <article
+                  key={`${item.kind}-${item.slug}`}
+                  className="flex min-h-64 flex-col border-b border-[#cfd9ce] py-6 md:px-6 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-l-[#cfd9ce]"
+                >
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#54745b]">
+                    <CalendarDays size={13} aria-hidden="true" />
+                    {item.kind}
+                  </div>
+                  {item.publishedAt && (
+                    <p className="mt-3 text-xs text-[#7a887b]">{formatDate(item.publishedAt)}</p>
+                  )}
+                  <h3 className="font-heading mt-4 text-xl font-semibold leading-snug tracking-[-0.035em] text-[#203c2b]">
+                    {item.title}
+                  </h3>
+                  {item.summary && (
+                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#6c7a6e]">
+                      {item.summary}
+                    </p>
+                  )}
+                  <Link
+                    href={item.href}
+                    className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
+                  >
+                    Baca selengkapnya <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Belum ada informasi terbaru"
+              description="Berita dan pengumuman akan muncul di sini setelah dipublikasikan."
+            />
+          )}
         </div>
       </section>
 
@@ -479,7 +645,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/kontak"
-              className="mt-7 inline-flex min-h-12 items-center gap-3 border border-white/25 bg-[#286b4b] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#347a57]"
+              className="mt-7 inline-flex min-h-12 items-center gap-3 bg-[#e9eee5] px-5 text-sm font-semibold text-[#153f2d] transition-colors hover:bg-white"
             >
               Informasi kontak <ArrowUpRight size={16} aria-hidden="true" />
             </Link>

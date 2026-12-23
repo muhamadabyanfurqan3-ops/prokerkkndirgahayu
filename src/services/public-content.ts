@@ -1,147 +1,52 @@
-import "server-only";
+/** Verified static village content. Edit this file to update the exported site. */
+const dusuns = [
+  { id: "palumbungan", slug: "palumbungan", name: "Palumbungan", punduh: "Pak Hendi" },
+  { id: "gebrong", slug: "gebrong", name: "Gebrong", punduh: "Bu Nining" },
+  { id: "cilongkeang", slug: "cilongkeang", name: "Cilongkeang", punduh: "Yaya Rohana" },
+  { id: "trowek", slug: "trowek", name: "Trowek", punduh: "Deni" },
+  { id: "cipeusing", slug: "cipeusing", name: "Cipeusing", punduh: "Bu Risma" },
+  { id: "cijontang", slug: "cijontang", name: "Cijontang", punduh: "Mak Edah" },
+];
 
-import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
+type Official = { id: string; slug: string; fullName: string; positionTitle: string; dusun: { name: string; slug: string } | null };
+type Profile = { history: string | null; nameOrigin: string | null; vision: string | null; mission: string[]; areaHectares: number | null; officeAddress: string | null; populationTotal: number | null; householdsTotal: number | null; boundaries: string | null; latitude: number | null; longitude: number | null; officePhone: string | null; officialWhatsapp: string | null; officeHours: string | null; mapUrl: string | null };
+type Gallery = { id: string; imagePath: string; altText: string; category: string | null; title: string; description: string | null };
+type Potential = { id: string; imagePath: string | null; title: string; category: string | null; description: string | null };
+type Business = { id: string; slug: string; businessName: string; category: string | null; photoPath: string | null; description: string | null; address: string | null; dusun: { name: string } | null; owner: { ownerName: string; publicationApproved: boolean } | null; contacts: { contactType: string; contactValue: string }[] };
+type FarmerGroup = { id: string; slug: string; name: string; description: string | null; leaderName: string | null; dusun: { name: string } | null; contacts: { contactType: string; contactValue: string }[]; commodities: { commodity: { name: string; slug: string; status: string } }[] };
+type Commodity = { id: string; category: string | null; name: string; description: string | null; productionInformation: string | null };
 
-export async function getPublishedDusuns() {
-  await connection();
-  const dusuns = await prisma.dusun.findMany({
-    where: { status: "published" },
-    orderBy: { name: "asc" },
-    include: { officials: { where: { status: "published", positionTitle: "Punduh" }, select: { fullName: true }, take: 1 } },
-  });
-  return dusuns.map((dusun) => ({
-    slug: dusun.slug,
-    name: `Dusun ${dusun.name}`,
-    punduh: dusun.officials[0]?.fullName ?? dusun.headName ?? "",
-  }));
-}
+const farmerLeaders: [string, string, string][] = [
+  ["Pak Misbah", "Palumbungan", "palumbungan"], ["Pak Ujang", "Trowek", "trowek"],
+  ["Pak Itang", "Cilongkeang", "cilongkeang"], ["Ibu Edah", "Cijontang", "cijontang"],
+  ["Pak Enjang", "Gebrong", "gebrong"], ["Pak Ana", "Cipeusing", "cipeusing"],
+];
 
-export async function getPublishedVillageLeader() {
-  await connection();
-  return prisma.official.findFirst({
-    where: { positionTitle: "Kepala Desa", status: "published" },
-    orderBy: { publishedAt: "desc" },
-    select: { fullName: true, positionTitle: true },
-  });
-}
+const officials: Official[] = [
+  { id: "kepala-desa", slug: "asep-budi-wahyudin", fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa", dusun: null },
+  { id: "sekretaris-desa", slug: "dewi-sekretaris-desa", fullName: "Ibu Dewi", positionTitle: "Sekretaris Desa", dusun: null },
+  ...farmerLeaders.map(([fullName, dusunName, slug]) => ({ id: `kt-${slug}`, slug: `ketua-kt-${slug}`, fullName, positionTitle: "Ketua Kelompok Tani", dusun: { name: dusunName, slug } })),
+  ...dusuns.map((dusun) => ({ id: `punduh-${dusun.slug}`, slug: `punduh-${dusun.slug}`, fullName: dusun.punduh, positionTitle: "Punduh", dusun: { name: dusun.name, slug: dusun.slug } })),
+];
 
-export async function getPublishedVillageProfile() {
-  await connection();
-  return prisma.villageProfile.findFirst({ where: { status: "published" }, orderBy: { publishedAt: "desc" } });
-}
-
-export async function getPublishedNews(limit?: number) {
-  await connection();
-  return prisma.news.findMany({
-    where: { status: "published", publishedAt: { lte: new Date() } },
-    orderBy: { publishedAt: "desc" },
-    take: limit,
-    select: { slug: true, title: true, excerpt: true, publishedAt: true },
-  });
-}
-
-export async function getPublishedNewsArticle(slug: string) {
-  await connection();
-  return prisma.news.findFirst({ where: { slug, status: "published", publishedAt: { lte: new Date() } } });
-}
-
-export async function getPublishedAnnouncements(limit?: number) {
-  await connection();
-  return prisma.announcement.findMany({
-    where: { status: "published", publishedAt: { lte: new Date() } },
-    orderBy: { publishedAt: "desc" }, take: limit,
-    select: { slug: true, title: true, summary: true, publishedAt: true },
-  });
-}
-
-export async function getPublishedAnnouncement(slug: string) {
-  await connection();
-  return prisma.announcement.findFirst({ where: { slug, status: "published", publishedAt: { lte: new Date() } } });
-}
-
-export async function getPublishedPotentials() {
-  await connection();
-  return prisma.villagePotential.findMany({ where: { status: "published", publishedAt: { lte: new Date() } }, orderBy: { title: "asc" } });
-}
-
-export async function getPublishedServices() {
-  await connection();
-  return prisma.publicService.findMany({ where: { status: "published", publishedAt: { lte: new Date() } }, orderBy: { title: "asc" } });
-}
-
-export async function getPublishedGalleries() {
-  await connection();
-  return prisma.gallery.findMany({ where: { status: "published", publishedAt: { lte: new Date() } }, orderBy: { publishedAt: "desc" } });
-}
-
-export async function getPublishedBusinesses() {
-  await connection();
-  return prisma.umkm.findMany({
-    where: { status: "published", publishedAt: { lte: new Date() } }, orderBy: { businessName: "asc" },
-    include: {
-      dusun: { select: { name: true } },
-      owner: { select: { ownerName: true, publicationApproved: true } },
-      contacts: { where: { publicationApproved: true }, select: { contactType: true, contactValue: true } },
-    },
-  });
-}
-
-export async function getPublishedBusiness(slug: string) {
-  await connection();
-  return prisma.umkm.findFirst({
-    where: { slug, status: "published", publishedAt: { lte: new Date() } },
-    include: {
-      dusun: { select: { name: true } },
-      owner: { select: { ownerName: true, publicationApproved: true } },
-      contacts: { where: { publicationApproved: true }, select: { contactType: true, contactValue: true } },
-    },
-  });
-}
-
-export async function getPublishedCommodities() {
-  await connection();
-  return prisma.commodity.findMany({ where: { status: "published", publishedAt: { lte: new Date() } }, orderBy: { name: "asc" } });
-}
-
-export async function getPublishedFarmerGroups() {
-  await connection();
-  return prisma.farmerGroup.findMany({ where: { status: "published", publishedAt: { lte: new Date() } }, orderBy: { name: "asc" }, include: { dusun: { select: { name: true } } } });
-}
-
-export async function getPublishedFarmerGroup(slug: string) {
-  await connection();
-  return prisma.farmerGroup.findFirst({
-    where: { slug, status: "published", publishedAt: { lte: new Date() } },
-    include: {
-      dusun: { select: { name: true } },
-      contacts: { where: { publicationApproved: true }, select: { contactType: true, contactValue: true } },
-      commodities: { include: { commodity: { select: { name: true, slug: true, status: true } } } },
-    },
-  });
-}
-
-export async function getPublishedOfficials() {
-  await connection();
-  return prisma.official.findMany({
-    where: { status: "published" },
-    orderBy: [{ positionTitle: "asc" }, { fullName: "asc" }],
-    include: { dusun: { select: { name: true, slug: true } } },
-  });
-}
-
-export async function getPublishedOfficial(slug: string) {
-  await connection();
-  return prisma.official.findFirst({
-    where: { slug, status: "published", publishedAt: { lte: new Date() } },
-    include: { dusun: { select: { name: true, slug: true } } },
-  });
-}
-
+export async function getPublishedDusuns() { return dusuns.map(({ slug, name, punduh }) => ({ slug, name: `Dusun ${name}`, punduh })); }
+export async function getPublishedVillageLeader() { return { fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa" }; }
+export async function getPublishedVillageProfile(): Promise<Profile | null> { return null; }
+export async function getPublishedNews(_limit?: number): Promise<{ slug: string; title: string; excerpt: string | null; publishedAt: Date }[]> { return []; }
+export async function getPublishedNewsArticle(_slug: string): Promise<null> { return null; }
+export async function getPublishedAnnouncements(_limit?: number): Promise<{ slug: string; title: string; summary: string | null; publishedAt: Date }[]> { return []; }
+export async function getPublishedAnnouncement(_slug: string): Promise<null> { return null; }
+export async function getPublishedPotentials(): Promise<Potential[]> { return []; }
+export async function getPublishedServices(): Promise<never[]> { return []; }
+export async function getPublishedGalleries(): Promise<Gallery[]> { return []; }
+export async function getPublishedBusinesses(): Promise<Business[]> { return []; }
+export async function getPublishedBusiness(_slug: string): Promise<Business | null> { return null; }
+export async function getPublishedCommodities(): Promise<Commodity[]> { return []; }
+export async function getPublishedFarmerGroups(): Promise<FarmerGroup[]> { return []; }
+export async function getPublishedFarmerGroup(_slug: string): Promise<FarmerGroup | null> { return null; }
+export async function getPublishedOfficials() { return officials; }
+export async function getPublishedOfficial(slug: string) { return officials.find((official) => official.slug === slug) ?? null; }
 export async function getPublishedDusun(slug: string) {
-  await connection();
-  return prisma.dusun.findFirst({
-    where: { slug, status: "published" },
-    include: { officials: { where: { status: "published", positionTitle: "Punduh" }, select: { fullName: true }, take: 1 } },
-  });
+  const dusun = dusuns.find((item) => item.slug === slug);
+  return dusun ? { ...dusun, headName: dusun.punduh, description: null, officials: [{ fullName: dusun.punduh }] } : null;
 }

@@ -15,7 +15,7 @@ export default async function UmkmPage() {
   }));
   return <>
     <PageHeader title="UMKM Desa" description="Direktori usaha dan produk lokal Desa Dirgahayu." breadcrumbs={[{ label: "UMKM" }]} />
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-12 sm:py-16">
       <UmkmDirectory entries={entries} />
     </div>
   </>;
