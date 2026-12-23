@@ -11,23 +11,26 @@
   --color-muted: #68756c;
   --color-border: #e2e8e2;
   --color-accent: #c6a45b;
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-plus-jakarta);
+  --font-sans: var(--font-montserrat);
+  --font-heading: var(--font-montserrat);
 }
 
 :root {
   color-scheme: light;
   background: #f7f8f5;
   color: #202923;
-  font-family: var(--font-inter), Arial, sans-serif;
+  font-family: var(--font-montserrat), Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  font-family: var(--font-montserrat), Arial, sans-serif !important;
 }
 
 html {
@@ -70,7 +73,7 @@ button {
 }
 
 .font-heading {
-  font-family: var(--font-plus-jakarta), Arial, sans-serif;
+  font-family: var(--font-montserrat), Arial, sans-serif;
 }
 
 @media (min-width: 768px) {

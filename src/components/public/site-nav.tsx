@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
 
 const navigation = [
   { label: "Beranda", href: "/" },
   { label: "Profil Desa", href: "/profil" },
-  { label: "Pemerintahan", href: "/pemerintahan" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Potensi Desa", href: "/pertanian" },
-  { label: "Informasi", href: "/berita" },
   { label: "Kontak", href: "/kontak" },
 ];
 
@@ -23,7 +21,8 @@ export function SiteNav() {
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
     if (href === "/pertanian") return pathname.startsWith("/pertanian") || pathname.startsWith("/umkm");
-    if (href === "/berita") return pathname.startsWith("/berita") || pathname.startsWith("/pengumuman") || pathname.startsWith("/galeri");
+    if (href === "/kontak") return pathname === "/kontak";
+    if (href === "/galeri") return pathname.startsWith("/galeri");
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
@@ -40,9 +39,9 @@ export function SiteNav() {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
+              className={`inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-sage hover:text-primary ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80"}`}
             >
-              {item.label}
+              {item.label}{item.label === "Kontak" && <Phone size={14} className="ml-1.5 shrink-0" aria-hidden="true" />}
             </Link>
           ))}
         </nav>
@@ -68,9 +67,9 @@ export function SiteNav() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`min-h-12 content-center rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
+                className={`inline-flex min-h-12 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium ${isActive(item.href) ? "bg-sage text-primary" : "text-ink/80 hover:bg-sage"}`}
               >
-                {item.label}
+                {item.label}{item.label === "Kontak" && <Phone size={14} className="ml-2 shrink-0" aria-hidden="true" />}
               </Link>
             ))}
           </div>

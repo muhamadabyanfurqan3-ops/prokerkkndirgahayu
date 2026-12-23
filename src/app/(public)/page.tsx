@@ -3,21 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
-  CalendarDays,
   MapPin,
   Sprout,
   Store,
   Users,
 } from "lucide-react";
 import {
-  getPublishedAnnouncements,
   getPublishedBusinesses,
   getPublishedDusuns,
   getPublishedFarmerGroups,
   getPublishedGalleries,
-  getPublishedNews,
   getPublishedPotentials,
   getPublishedVillageLeader,
   getPublishedVillageProfile,
@@ -30,14 +26,6 @@ export const metadata: Metadata = {
   description:
     "Portal informasi Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.",
 };
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
 
 function SectionLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -57,8 +45,6 @@ export default async function HomePage() {
     dusuns,
     leader,
     profile,
-    news,
-    announcements,
     galleries,
     potentials,
     businesses,
@@ -67,34 +53,11 @@ export default async function HomePage() {
     getPublishedDusuns(),
     getPublishedVillageLeader(),
     getPublishedVillageProfile(),
-    getPublishedNews(3),
-    getPublishedAnnouncements(3),
     getPublishedGalleries(),
     getPublishedPotentials(),
     getPublishedBusinesses(),
     getPublishedFarmerGroups(),
   ]);
-
-  const recentUpdates = [
-    ...news.map((item) => ({
-      ...item,
-      kind: "Berita",
-      href: `/berita/${item.slug}`,
-      summary: item.excerpt,
-    })),
-    ...announcements.map((item) => ({
-      ...item,
-      kind: "Pengumuman",
-      href: `/pengumuman/${item.slug}`,
-      summary: item.summary,
-    })),
-  ]
-    .sort(
-      (left, right) =>
-        (right.publishedAt?.getTime() ?? 0) -
-        (left.publishedAt?.getTime() ?? 0),
-    )
-    .slice(0, 3);
 
   const statistics = [
     { value: dusuns.length, label: "Dusun", icon: MapPin },
@@ -144,11 +107,9 @@ export default async function HomePage() {
               Website Resmi Desa Dirgahayu
             </p>
             <h1 className="font-heading max-w-4xl text-[clamp(3.25rem,8vw,7.6rem)] font-semibold leading-[0.96] tracking-[-0.075em]">
-              Desa yang tumbuh,
+              Tumbuh bersama,
               <br />
-              <span className="text-[#d7dfd1]">masyarakat yang</span>
-              <br />
-              menghidupi.
+              <span className="text-[#d7dfd1]">membangun Dirgahayu.</span>
             </h1>
             <p className="mt-8 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
               Mengenal lebih dekat kehidupan, pemerintahan, dan potensi Desa
@@ -157,7 +118,7 @@ export default async function HomePage() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="#jelajahi"
-                className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#e9eee5] px-6 text-sm font-semibold text-[#153f2d] transition-colors hover:bg-white"
+                className="inline-flex min-h-12 items-center justify-center gap-3 border border-white/25 bg-[#153f2d] px-6 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-[#20583f]"
               >
                 Jelajahi desa <ArrowDown size={16} aria-hidden="true" />
               </Link>
@@ -324,7 +285,7 @@ export default async function HomePage() {
             <div>
               <SectionLabel>Potensi desa</SectionLabel>
               <h2 className="font-heading max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
-                Tumbuh dari tanah, berkembang bersama warga.
+                Menjaga akar, menumbuhkan harapan.
               </h2>
             </div>
             <Link
@@ -496,70 +457,12 @@ export default async function HomePage() {
               </p>
             </div>
             <Link
-              href="/pemerintahan"
+              href="/profil"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
             >
               Lihat struktur pemerintahan <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* NEWS */}
-      <section className="bg-[#e8ede4] py-20 sm:py-28">
-        <div className="container-page">
-          <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <SectionLabel>Kabar dari desa</SectionLabel>
-              <h2 className="font-heading text-4xl font-semibold tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
-                Cerita dan informasi terbaru.
-              </h2>
-            </div>
-            <Link
-              href="/berita"
-              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
-            >
-              Semua informasi <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-
-          {recentUpdates.length ? (
-            <div className="grid gap-0 border-t border-[#cfd9ce] md:grid-cols-3">
-              {recentUpdates.map((item, index) => (
-                <article
-                  key={`${item.kind}-${item.slug}`}
-                  className="flex min-h-64 flex-col border-b border-[#cfd9ce] py-6 md:px-6 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-l-[#cfd9ce]"
-                >
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#54745b]">
-                    <CalendarDays size={13} aria-hidden="true" />
-                    {item.kind}
-                  </div>
-                  {item.publishedAt && (
-                    <p className="mt-3 text-xs text-[#7a887b]">{formatDate(item.publishedAt)}</p>
-                  )}
-                  <h3 className="font-heading mt-4 text-xl font-semibold leading-snug tracking-[-0.035em] text-[#203c2b]">
-                    {item.title}
-                  </h3>
-                  {item.summary && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#6c7a6e]">
-                      {item.summary}
-                    </p>
-                  )}
-                  <Link
-                    href={item.href}
-                    className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
-                  >
-                    Baca selengkapnya <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="Belum ada informasi terbaru"
-              description="Berita dan pengumuman akan muncul di sini setelah dipublikasikan."
-            />
-          )}
         </div>
       </section>
 

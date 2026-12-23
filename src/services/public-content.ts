@@ -9,12 +9,34 @@ const dusuns = [
 ];
 
 type Official = { id: string; slug: string; fullName: string; positionTitle: string; dusun: { name: string; slug: string } | null };
-type Profile = { history: string | null; nameOrigin: string | null; vision: string | null; mission: string[]; areaHectares: number | null; officeAddress: string | null; populationTotal: number | null; householdsTotal: number | null; boundaries: string | null; latitude: number | null; longitude: number | null; officePhone: string | null; officialWhatsapp: string | null; officeHours: string | null; mapUrl: string | null };
+type Profile = {
+  history: string | null; nameOrigin: string | null; vision: string | null; mission: string[];
+  areaHectares: number | null; officeAddress: string | null; populationTotal: number | null;
+  householdsTotal: number | null; boundaries: Record<string, string> | null;
+  latitude: number | null; longitude: number | null; officePhone: string | null;
+  officialWhatsapp: string | null; officeHours: string | null; mapUrl: string | null;
+  populationMale: number; populationFemale: number; populationDate: string;
+  rwTotal: number; rtTotal: number;
+  altitudeMeters: number; averageTemperatureC: number;
+  distancesKm: { label: string; value: number }[];
+  landUse: { name: string; hectares: number }[];
+  educationCounts: { name: string; count: number }[];
+  occupationCounts: { name: string; count: number }[];
+  facilities: { category: string; name: string; count: number }[];
+  businessCounts: { name: string; count: number }[];
+  agriculturalProducts: string[];
+};
 type Gallery = { id: string; imagePath: string; altText: string; category: string | null; title: string; description: string | null };
 type Potential = { id: string; imagePath: string | null; title: string; category: string | null; description: string | null };
 type Business = { id: string; slug: string; businessName: string; category: string | null; photoPath: string | null; description: string | null; address: string | null; dusun: { name: string } | null; owner: { ownerName: string; publicationApproved: boolean } | null; contacts: { contactType: string; contactValue: string }[] };
 type FarmerGroup = { id: string; slug: string; name: string; description: string | null; leaderName: string | null; dusun: { name: string } | null; contacts: { contactType: string; contactValue: string }[]; commodities: { commodity: { name: string; slug: string; status: string } }[] };
 type Commodity = { id: string; category: string | null; name: string; description: string | null; productionInformation: string | null };
+type DusunDetail = {
+  history: string | null;
+  punduhPhotoPath: string | null;
+  neighborhoods: { rw: string; rts: string[] }[];
+  gallery: { id: string; imagePath: string; altText: string; caption: string | null }[];
+};
 
 const farmerLeaders: [string, string, string][] = [
   ["Pak Misbah", "Palumbungan", "palumbungan"], ["Pak Ujang", "Trowek", "trowek"],
@@ -29,14 +51,58 @@ const officials: Official[] = [
   ...dusuns.map((dusun) => ({ id: `punduh-${dusun.slug}`, slug: `punduh-${dusun.slug}`, fullName: dusun.punduh, positionTitle: "Punduh", dusun: { name: dusun.name, slug: dusun.slug } })),
 ];
 
+const dusunDetails: Record<string, DusunDetail> = {
+  palumbungan: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: [] },
+  trowek: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: [] },
+  gebrong: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: [] },
+  cijontang: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: [] },
+  cipeusing: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
+  cilongkeang: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
+};
+
 export async function getPublishedDusuns() { return dusuns.map(({ slug, name, punduh }) => ({ slug, name: `Dusun ${name}`, punduh })); }
 export async function getPublishedVillageLeader() { return { fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa" }; }
-export async function getPublishedVillageProfile(): Promise<Profile | null> { return null; }
+const villageProfile: Profile = {
+  history: "Desa Dirgahayu merupakan desa hasil pemekaran dari Desa Kadipaten pada 2 Juni 1980. Desa ini berada di Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat, dan terdiri dari enam wilayah kedusunan: Palumbungan, Trowek, Gebrong, Cijontang, Cipeusing, dan Cilongkeang.",
+  nameOrigin: null,
+  vision: "Desa Dirgahayu sebagai lembaga pelayanan masyarakat yang profesional menuju kesejahteraan masyarakat yang berakhlakul karimah, berlandaskan iman dan takwa.",
+  mission: [
+    "Meningkatkan sumber daya manusia.",
+    "Mewujudkan pemberdayaan masyarakat dengan menggali sumber daya alam.",
+    "Mewujudkan infrastruktur pembangunan pedesaan untuk mendukung potensi sumber daya alam dan sumber daya manusia.",
+    "Meningkatkan pelayanan masyarakat secara maksimal.",
+    "Menciptakan suasana ketertiban dan keamanan.",
+    "Meningkatkan kerja sama dan disiplin aparatur pemerintah desa.",
+    "Menyelenggarakan administrasi pemerintahan desa secara tertib.",
+    "Mendorong kemajuan pembangunan fisik dan spiritual serta membuka akses bagi investor dari dalam maupun luar.",
+    "Mendorong pendidikan yang membentuk insan intelektual dan mampu menciptakan lapangan pekerjaan.",
+    "Membangun kemandirian usaha dan pemanfaatan sumber daya alam agar masyarakat tidak bergantung pada pencarian kerja.",
+    "Mendorong tersedianya sarana pendidikan umum dan agama untuk menyiapkan generasi penerus.",
+    "Mendorong kemajuan pendidikan formal, nonformal, dan pendidikan agama yang mudah dijangkau.",
+  ],
+  areaHectares: 650, officeAddress: "V4G8+WC9, Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat 46156", populationTotal: 5168, householdsTotal: 1559,
+  boundaries: { utara: "Desa Kadipaten", selatan: "Desa Pasirhuni dan Desa Citamba", timur: "Desa Cibahayu dan Desa Mekarsari", barat: "Desa Kadipaten" },
+  latitude: -7.1227006, longitude: 108.1161107, officePhone: "+62 831-8238-7988", officialWhatsapp: null,
+  officeHours: "Senin–Kamis 07.45–14.30, Jumat 07.45–13.00, Sabtu 07.45–14.30, Minggu 09.00–17.00",
+  mapUrl: "https://maps.app.goo.gl/oFpwYdfeFKYDTKuV7",
+  populationMale: 2648, populationFemale: 2520, populationDate: "Januari 2025",
+  rwTotal: 12, rtTotal: 30,
+  altitudeMeters: 634, averageTemperatureC: 22,
+  distancesKm: [{ label: "Ibukota negara", value: 500 }, { label: "Ibukota provinsi", value: 76.7 }, { label: "Ibukota kabupaten", value: 32 }, { label: "Ibukota kecamatan", value: 3 }, { label: "Pasar terdekat", value: 7 }],
+  landUse: [{ name: "Sawah", hectares: 274.8 }, { name: "Pertanian kering", hectares: 337.2 }, { name: "Permukiman dan perkantoran", hectares: 34 }, { name: "Fasilitas umum", hectares: 4 }],
+  educationCounts: [{ name: "Belum sekolah", count: 825 }, { name: "SD sederajat", count: 2710 }, { name: "SLTP sederajat", count: 1056 }, { name: "SLTA sederajat", count: 550 }, { name: "Diploma I/II", count: 1 }, { name: "Diploma III", count: 1 }, { name: "Diploma IV/S1", count: 25 }],
+  occupationCounts: [{ name: "PNS/TNI/Polri", count: 15 }, { name: "Karyawan", count: 75 }, { name: "Buruh", count: 881 }, { name: "Petani/pekebun", count: 727 }, { name: "Peternakan", count: 54 }, { name: "Wiraswasta", count: 457 }, { name: "Pelajar/mahasiswa", count: 1510 }, { name: "Belum bekerja", count: 1449 }],
+  facilities: [{ category: "Pendidikan", name: "TK/PAUD", count: 5 }, { category: "Pendidikan", name: "Sekolah dasar", count: 4 }, { category: "Pendidikan", name: "SLTP sederajat", count: 1 }, { category: "Kesehatan", name: "Posyandu", count: 6 }, { category: "Kesehatan", name: "Bidan", count: 1 }, { category: "Kesehatan", name: "Mantri kesehatan", count: 2 }, { category: "Keagamaan", name: "Masjid", count: 12 }, { category: "Keagamaan", name: "Musala", count: 33 }, { category: "Keagamaan", name: "Pesantren", count: 1 }, { category: "Umum", name: "Jalan", count: 9 }, { category: "Umum", name: "Jembatan", count: 6 }, { category: "Umum", name: "TPU", count: 7 }],
+  businessCounts: [{ name: "Warung", count: 91 }, { name: "Warung kelontongan", count: 8 }, { name: "Bengkel", count: 2 }, { name: "Material", count: 1 }, { name: "Home industri", count: 9 }, { name: "POM mini", count: 6 }, { name: "Fotokopi", count: 2 }, { name: "Huller/penggilingan padi", count: 4 }],
+  agriculturalProducts: ["Gula merah", "Beras", "Jagung", "Sayur-sayuran"],
+};
+
+export async function getPublishedVillageProfile(): Promise<Profile> { return villageProfile; }
 export async function getPublishedNews(_limit?: number): Promise<{ slug: string; title: string; excerpt: string | null; publishedAt: Date }[]> { return []; }
 export async function getPublishedNewsArticle(_slug: string): Promise<null> { return null; }
 export async function getPublishedAnnouncements(_limit?: number): Promise<{ slug: string; title: string; summary: string | null; publishedAt: Date }[]> { return []; }
 export async function getPublishedAnnouncement(_slug: string): Promise<null> { return null; }
-export async function getPublishedPotentials(): Promise<Potential[]> { return []; }
+export async function getPublishedPotentials(): Promise<Potential[]> { return villageProfile.agriculturalProducts.map((title, index) => ({ id: `hasil-${index}`, title, category: "Hasil pertanian", description: null, imagePath: null })); }
 export async function getPublishedServices(): Promise<never[]> { return []; }
 export async function getPublishedGalleries(): Promise<Gallery[]> { return []; }
 export async function getPublishedBusinesses(): Promise<Business[]> { return []; }
@@ -48,5 +114,14 @@ export async function getPublishedOfficials() { return officials; }
 export async function getPublishedOfficial(slug: string) { return officials.find((official) => official.slug === slug) ?? null; }
 export async function getPublishedDusun(slug: string) {
   const dusun = dusuns.find((item) => item.slug === slug);
-  return dusun ? { ...dusun, headName: dusun.punduh, description: null, officials: [{ fullName: dusun.punduh }] } : null;
+  if (!dusun) return null;
+  const details = dusunDetails[dusun.slug];
+  return {
+    ...dusun,
+    headName: dusun.punduh,
+    positionTitle: "Punduh",
+    description: null,
+    officials: [{ fullName: dusun.punduh, positionTitle: "Punduh" }],
+    ...details,
+  };
 }
