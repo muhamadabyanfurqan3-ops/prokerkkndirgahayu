@@ -1,7 +1,7 @@
 /** Verified static village content. Edit this file to update the exported site. */
 const dusuns = [
   { id: "palumbungan", slug: "palumbungan", name: "Palumbungan", punduh: "Pak Hendi" },
-  { id: "gebrong", slug: "gebrong", name: "Gebrong", punduh: "Bu Nining" },
+  { id: "gebrong", slug: "gebrong", name: "Gekbrong", punduh: "Bu Nining" },
   { id: "cilongkeang", slug: "cilongkeang", name: "Cilongkeang", punduh: "Yaya Rohana" },
   { id: "trowek", slug: "trowek", name: "Trowek", punduh: "Deni" },
   { id: "cipeusing", slug: "cipeusing", name: "Cipeusing", punduh: "Bu Risma" },

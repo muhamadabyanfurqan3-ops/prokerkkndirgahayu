@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { Headphones, MapPin, MessageCircle, Phone } from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
+import { getPublishedVillageProfile } from "@/services/public-content";
 
-const links = [
+const navLinks = [
   { label: "Profil Desa", href: "/profil" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Pertanian", href: "/pertanian" },
@@ -11,33 +12,144 @@ const links = [
   { label: "Kontak", href: "/kontak" },
 ];
 
-export function SiteFooter() {
+const exploreLinks = [
+  { label: "Website Kemendesa", href: "https://kemendesa.go.id" },
+  { label: "Website Kemendagri", href: "https://kemendagri.go.id" },
+  { label: "Website Kab. Tasikmalaya", href: "https://tasikmalayakab.go.id" },
+  { label: "Cek DPT Online", href: "https://cekdptonline.kpu.go.id" },
+  { label: "Cek Bansos Kemensos", href: "https://cekbansos.kemensos.go.id" },
+];
+
+export async function SiteFooter() {
+  const profile = await getPublishedVillageProfile();
+  const whatsappDigits = profile?.officialWhatsapp?.replace(/[^\d]/g, "");
+
   return (
     <footer className="bg-primary text-white">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_0.8fr_1fr] md:py-14">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-2 md:py-14 lg:grid-cols-[1.4fr_1fr_0.8fr_1fr]">
+        {/* Kolom 1: Logo & Alamat */}
         <div>
           <VillageBrand inverse />
-          <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">
-            Portal informasi resmi Desa Dirgahayu. Informasi publik akan ditampilkan setelah diverifikasi bersama pemerintah desa.
+          <p className="mt-5 flex max-w-sm items-start gap-2 text-sm leading-6 text-white/80">
+            <MapPin
+              size={17}
+              className="mt-1 shrink-0 text-accent"
+              aria-hidden="true"
+            />
+            <span>
+              {profile?.officeAddress ??
+                "Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat"}
+            </span>
           </p>
         </div>
+
+        {/* Kolom 2: Hubungi Kami */}
         <div>
-          <h2 className="font-heading text-sm font-semibold">Navigasi</h2>
-          <ul className="mt-4 space-y-3 text-sm text-white/75">
-            {links.map((link) => <li key={link.href}><Link className="transition-colors hover:text-white" href={link.href}>{link.label}</Link></li>)}
+          <h2 className="font-heading text-sm font-semibold text-white">
+            Hubungi Kami
+          </h2>
+          <ul className="mt-4 space-y-3 text-sm text-white/80">
+            {profile?.officePhone && (
+              <li>
+                <a
+                  href={`tel:${profile.officePhone.replace(/[^+\d]/g, "")}`}
+                  className="inline-flex items-center gap-2 !text-white/80 transition-colors hover:!text-[#e0bd61]"
+                >
+                  <Phone
+                    size={15}
+                    className="shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span>{profile.officePhone}</span>
+                </a>
+              </li>
+            )}
+            {profile?.officialWhatsapp && (
+              <li>
+                <a
+                  href={
+                    whatsappDigits ? `https://wa.me/${whatsappDigits}` : "/kontak"
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 !text-white/80 transition-colors hover:!text-[#e0bd61]"
+                >
+                  <MessageCircle
+                    size={15}
+                    className="shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span>WhatsApp: {profile.officialWhatsapp}</span>
+                </a>
+              </li>
+            )}
+            {!profile?.officePhone && !profile?.officialWhatsapp && (
+              <li>
+                <Link
+                  href="/kontak"
+                  className="!text-white/80 underline decoration-white/35 underline-offset-4 transition-colors hover:!text-[#e0bd61]"
+                >
+                  Lihat halaman kontak
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
+
+        {/* Kolom 3: Navigasi */}
         <div>
-          <h2 className="font-heading text-sm font-semibold">Lokasi administratif</h2>
-          <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-white/75">
-            <MapPin size={17} className="mt-1 shrink-0 text-accent" aria-hidden="true" />
-            <span>Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat</span>
-          </p>
+          <h2 className="font-heading text-sm font-semibold text-white">
+            Navigasi
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="!text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:!text-[#e0bd61] hover:decoration-[#e0bd61]"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Kolom 4: Jelajahi */}
+        <div>
+          <h2 className="font-heading text-sm font-semibold text-white">
+            Jelajahi
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            {exploreLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="!text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:!text-[#e0bd61] hover:decoration-[#e0bd61]"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+
       <div className="border-t border-white/15">
-        <div className="container-page flex min-h-14 items-center text-xs text-white/60">
-          © {new Date().getFullYear()} Pemerintah Desa Dirgahayu
+        <div className="container-page flex flex-col items-center justify-between gap-4 py-5 sm:flex-row">
+          <p className="text-center text-xs text-white/65 sm:text-left">
+            © {new Date().getFullYear()} Pemerintah Desa Dirgahayu, Kecamatan
+            Kadipaten, Kabupaten Tasikmalaya
+          </p>
+          <Link
+            href="/kontak"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#e0bd61] bg-[#e0bd61] px-4 py-2 text-xs font-bold !text-[#153f2d] shadow-sm transition-colors hover:border-[#f0d47e] hover:bg-[#f0d47e]"
+          >
+            <Headphones size={15} aria-hidden="true" />
+            <span>Pengaduan</span>
+          </Link>
         </div>
       </div>
     </footer>
