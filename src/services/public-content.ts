@@ -1,11 +1,11 @@
 /** Verified static village content. Edit this file to update the exported site. */
 const dusuns = [
   { id: "palumbungan", slug: "palumbungan", name: "Palumbungan", punduh: "Pak Hendi" },
-  { id: "gebrong", slug: "gebrong", name: "Gekbrong", punduh: "Bu Nining" },
+  { id: "gebrong", slug: "gebrong", name: "Gekbrong", punduh: "Ai Nining" },
   { id: "cilongkeang", slug: "cilongkeang", name: "Cilongkeang", punduh: "Yaya Rohana" },
   { id: "trowek", slug: "trowek", name: "Trowek", punduh: "Deni" },
   { id: "cipeusing", slug: "cipeusing", name: "Cipeusing", punduh: "Bu Risma" },
-  { id: "cijontang", slug: "cijontang", name: "Cijontang", punduh: "Mak Edah" },
+  { id: "cijontang", slug: "cijontang", name: "Cijotang", punduh: "Mak Edah" },
 ];
 
 type Official = { id: string; slug: string; fullName: string; positionTitle: string; dusun: { name: string; slug: string } | null };
@@ -31,16 +31,19 @@ type Potential = { id: string; imagePath: string | null; title: string; category
 type Business = { id: string; slug: string; businessName: string; category: string | null; photoPath: string | null; description: string | null; address: string | null; dusun: { name: string } | null; owner: { ownerName: string; publicationApproved: boolean } | null; contacts: { contactType: string; contactValue: string }[] };
 type FarmerGroup = { id: string; slug: string; name: string; description: string | null; leaderName: string | null; dusun: { name: string } | null; contacts: { contactType: string; contactValue: string }[]; commodities: { commodity: { name: string; slug: string; status: string } }[] };
 type Commodity = { id: string; category: string | null; name: string; description: string | null; productionInformation: string | null };
+type AgricultureGalleryPhoto = { id: string; imagePath: string; altText: string; caption: string; dusun: string };
 type DusunDetail = {
   history: string | null;
   punduhPhotoPath: string | null;
+  punduhSince: number | null;
+  featuredCrops: string[];
   neighborhoods: { rw: string; rts: string[] }[];
   gallery: { id: string; imagePath: string; altText: string; caption: string | null }[];
 };
 
 const farmerLeaders: [string, string, string][] = [
   ["Pak Misbah", "Palumbungan", "palumbungan"], ["Pak Ujang", "Trowek", "trowek"],
-  ["Pak Itang", "Cilongkeang", "cilongkeang"], ["Ibu Edah", "Cijontang", "cijontang"],
+  ["Pak Itang", "Cilongkeang", "cilongkeang"], ["Ibu Edah", "Cijotang", "cijontang"],
   ["Pak Enjang", "Gebrong", "gebrong"], ["Pak Ana", "Cipeusing", "cipeusing"],
 ];
 
@@ -52,18 +55,27 @@ const officials: Official[] = [
 ];
 
 const dusunDetails: Record<string, DusunDetail> = {
-  palumbungan: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: [] },
-  trowek: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: [] },
-  gebrong: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: [] },
-  cijontang: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: [] },
-  cipeusing: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
-  cilongkeang: { history: null, punduhPhotoPath: null, neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
+  palumbungan: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: [] },
+  trowek: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Padi", "Jagung"], neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: [] },
+  gebrong: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Padi", "Jagung", "Kopi", "Kapol"], neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: [] },
+  cijontang: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: [] },
+  cipeusing: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Jagung pipil", "Jagung hibrida kering"], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
+  cilongkeang: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
 };
 
-export async function getPublishedDusuns() { return dusuns.map(({ slug, name, punduh }) => ({ slug, name: `Dusun ${name}`, punduh })); }
+const agricultureGallery: AgricultureGalleryPhoto[] = [
+  { id: "kp-palumbungan-1", imagePath: "/images/potensi/ketua-tani-palumbungan.jpeg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Palumbungan", caption: "Bersama Pak Hendi, Ketua Kelompok Tani Dusun Palumbungan.", dusun: "Palumbungan" },
+  { id: "kp-trowek-1", imagePath: "/images/potensi/ketua-tani-trowek.jpeg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Trowek", caption: "Bersama Pak Ujang, Ketua Kelompok Tani Dusun Trowek.", dusun: "Trowek" },
+  { id: "kp-cilongkeang-1", imagePath: "/images/potensi/ketua-tani-cilongkeang.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cilongkeang", caption: "Bersama Pak Itang, Ketua Kelompok Tani Dusun Cilongkeang.", dusun: "Cilongkeang" },
+  { id: "kp-gebrong-1", imagePath: "/images/potensi/ketua-tani-gebrong.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Gekbrong", caption: "Bersama Pak Enjang, Ketua Kelompok Tani Dusun Gekbrong.", dusun: "Gekbrong" },
+  { id: "kp-cipeusing-1", imagePath: "/images/potensi/ketua-tani-cipeusing.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cipeusing", caption: "Bersama Pak Ana, Ketua Kelompok Tani Dusun Cipeusing.", dusun: "Cipeusing" },
+  { id: "kp-cijotang-1", imagePath: "/images/potensi/ketua-tani-cijotang.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cijotang", caption: "Bersama Ibu Edah, Ketua Kelompok Tani Dusun Cijotang.", dusun: "Cijotang" },
+];
+
+export async function getPublishedDusuns() { return dusuns.map(({ slug, name, punduh }) => ({ slug, name: `Dusun ${name}`, punduh, featuredCrops: dusunDetails[slug].featuredCrops })); }
 export async function getPublishedVillageLeader() { return { fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa" }; }
 const villageProfile: Profile = {
-  history: "Desa Dirgahayu merupakan desa hasil pemekaran dari Desa Kadipaten pada 2 Juni 1980. Desa ini berada di Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat, dan terdiri dari enam wilayah kedusunan: Palumbungan, Trowek, Gebrong, Cijontang, Cipeusing, dan Cilongkeang.",
+  history: "Desa Dirgahayu merupakan desa hasil pemekaran dari Desa Kadipaten pada 2 Juni 1980. Desa ini berada di Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat, dan terdiri dari enam wilayah kedusunan: Palumbungan, Trowek, Gekbrong, Cijotang, Cipeusing, dan Cilongkeang.",
   nameOrigin: null,
   vision: "Desa Dirgahayu sebagai lembaga pelayanan masyarakat yang profesional menuju kesejahteraan masyarakat yang berakhlakul karimah, berlandaskan iman dan takwa.",
   mission: [
@@ -103,6 +115,7 @@ export async function getPublishedNewsArticle(_slug: string): Promise<null> { re
 export async function getPublishedAnnouncements(_limit?: number): Promise<{ slug: string; title: string; summary: string | null; publishedAt: Date }[]> { return []; }
 export async function getPublishedAnnouncement(_slug: string): Promise<null> { return null; }
 export async function getPublishedPotentials(): Promise<Potential[]> { return villageProfile.agriculturalProducts.map((title, index) => ({ id: `hasil-${index}`, title, category: "Hasil pertanian", description: null, imagePath: null })); }
+export async function getPublishedAgricultureGallery(): Promise<AgricultureGalleryPhoto[]> { return agricultureGallery; }
 export async function getPublishedServices(): Promise<never[]> { return []; }
 export async function getPublishedGalleries(): Promise<Gallery[]> { return []; }
 export async function getPublishedBusinesses(): Promise<Business[]> { return []; }

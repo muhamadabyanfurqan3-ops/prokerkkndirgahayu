@@ -49,11 +49,17 @@ export default async function DusunDetailPage({ params }: DusunPageProps) {
             <div className="mt-7 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
               <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Nama</p><p className="mt-1 text-sm font-medium text-ink">{punduh || "Belum tersedia"}</p></div>
               <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Jabatan</p><p className="mt-1 text-sm font-medium text-ink">Punduh</p></div>
+              {dusun.punduhSince && <div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Mulai menjabat</p><p className="mt-1 text-sm font-medium text-ink">{dusun.punduhSince}</p></div>}
             </div>
-            <p className="mt-5 text-xs leading-6 text-muted">Foto dan keterangan tambahan dapat dimasukkan setelah data punduh dikumpulkan.</p>
+            {!dusun.punduhSince && <p className="mt-5 text-xs leading-6 text-muted">Foto dan keterangan tambahan dapat dimasukkan setelah data punduh dikumpulkan.</p>}
           </div>
         </div>
       </section>
+
+      {dusun.featuredCrops.length > 0 && <section>
+        <SectionHeading eyebrow="Potensi dusun" title="Hasil tani unggulan" description={`Komoditas pertanian yang menjadi unggulan ${name}.`} />
+        <div className="flex flex-wrap gap-3">{dusun.featuredCrops.map((crop) => <span key={crop} className="rounded-full border border-border bg-surface px-4 py-2.5 text-sm font-medium text-ink">{crop}</span>)}</div>
+      </section>}
 
       <section>
         <SectionHeading eyebrow="Cerita wilayah" title="Sejarah singkat dusun" description="Catatan tentang asal-usul, perkembangan, dan ciri khas dusun." />
