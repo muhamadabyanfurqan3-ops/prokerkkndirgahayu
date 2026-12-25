@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/public/page-elements";
 import { DusunDirectory } from "@/components/public/dusun-directory";
-import { getPublishedDusuns } from "@/services/public-content";
-import { getPublishedVillageProfile } from "@/services/public-content";
+import { getPublishedDusunDirectory, getPublishedVillageProfile } from "@/services/public-content";
 
 export const metadata: Metadata = { title: "Wilayah & Dusun", description: "Informasi wilayah dan dusun di Desa Dirgahayu." };
 export default async function WilayahPage() {
-  const [dusuns, profile] = await Promise.all([getPublishedDusuns(), getPublishedVillageProfile()]);
+  const [dusuns, profile] = await Promise.all([getPublishedDusunDirectory(), getPublishedVillageProfile()]);
   return <>
     <PageHeader title="Wilayah & Dusun" description="Kenali enam dusun di Desa Dirgahayu beserta punduh yang telah diinformasikan." breadcrumbs={[{ label: "Wilayah" }]} />
     <div className="container-page py-12 sm:py-16">

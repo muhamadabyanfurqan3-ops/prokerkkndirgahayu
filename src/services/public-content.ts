@@ -19,10 +19,11 @@ type Profile = {
   rwTotal: number; rtTotal: number;
   altitudeMeters: number; averageTemperatureC: number;
   distancesKm: { label: string; value: number }[];
-  landUse: { name: string; hectares: number }[];
+  landUse: { name: string; hectares: number | null }[];
+  landUseMapClasses: string[];
   educationCounts: { name: string; count: number }[];
   occupationCounts: { name: string; count: number }[];
-  facilities: { category: string; name: string; count: number }[];
+  facilities: { category: string; name: string; count: number | null; unit?: string }[];
   businessCounts: { name: string; count: number }[];
   agriculturalProducts: string[];
 };
@@ -82,6 +83,15 @@ const agricultureGallery: AgricultureGalleryPhoto[] = [
 ];
 
 export async function getPublishedDusuns() { return dusuns.map(({ slug, name, punduh }) => ({ slug, name: `Dusun ${name}`, punduh, featuredCrops: dusunDetails[slug].featuredCrops })); }
+const regionDirectoryPunduhNames: Record<string, string> = { gebrong: "Bu Ai", cilongkeang: "Pak Yaya", trowek: "Pak Deni" };
+export async function getPublishedDusunDirectory() {
+  return dusuns.map(({ slug, name, punduh }) => ({
+    slug,
+    name: `Dusun ${name}`,
+    punduh: regionDirectoryPunduhNames[slug] ?? punduh,
+    featuredCrops: dusunDetails[slug].featuredCrops,
+  }));
+}
 export async function getPublishedVillageLeader() { return { fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa" }; }
 const villageProfile: Profile = {
   history: "Desa Dirgahayu merupakan desa hasil pemekaran dari Desa Kadipaten pada 2 Juni 1980. Desa ini berada di Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat, dan terdiri dari enam wilayah kedusunan: Palumbungan, Trowek, Gekbrong, Cijotang, Cipeusing, dan Cilongkeang.",
@@ -109,11 +119,12 @@ const villageProfile: Profile = {
   populationMale: 2648, populationFemale: 2520, populationDate: "Januari 2025",
   rwTotal: 12, rtTotal: 28,
   altitudeMeters: 634, averageTemperatureC: 22,
-  distancesKm: [{ label: "Ibukota negara", value: 500 }, { label: "Ibukota provinsi", value: 76.7 }, { label: "Ibukota kabupaten", value: 32 }, { label: "Ibukota kecamatan", value: 3 }, { label: "Pasar terdekat", value: 7 }],
-  landUse: [{ name: "Sawah", hectares: 274.8 }, { name: "Pertanian kering", hectares: 337.2 }, { name: "Permukiman dan perkantoran", hectares: 34 }, { name: "Fasilitas umum", hectares: 4 }],
+  distancesKm: [{ label: "Jakarta", value: 246 }, { label: "Kantor Provinsi Bandung", value: 80 }, { label: "Kantor Kabupaten Tasikmalaya", value: 37.7 }, { label: "Kantor Kecamatan Kadipaten", value: 8.4 }, { label: "Pasar Cipendeuy", value: 6.5 }, { label: "Pasar Ciawi", value: 9.4 }],
+  landUse: [{ name: "Sawah", hectares: 274.8 }, { name: "Pertanian kering", hectares: 337.2 }, { name: "Permukiman dan perkantoran", hectares: 34 }, { name: "Hutan", hectares: null }, { name: "Fasilitas umum", hectares: 4 }],
+  landUseMapClasses: ["Hutan", "Kebun", "Ladang", "Permukiman", "Sawah", "Semak belukar"],
   educationCounts: [{ name: "Belum sekolah", count: 825 }, { name: "SD sederajat", count: 2710 }, { name: "SLTP sederajat", count: 1056 }, { name: "SLTA sederajat", count: 550 }, { name: "Diploma I/II", count: 1 }, { name: "Diploma III", count: 1 }, { name: "Diploma IV/S1", count: 25 }],
   occupationCounts: [{ name: "PNS/TNI/Polri", count: 15 }, { name: "Karyawan", count: 75 }, { name: "Buruh", count: 881 }, { name: "Petani/pekebun", count: 727 }, { name: "Peternakan", count: 54 }, { name: "Wiraswasta", count: 457 }, { name: "Pelajar/mahasiswa", count: 1510 }, { name: "Belum bekerja", count: 1449 }],
-  facilities: [{ category: "Pendidikan", name: "TK/PAUD", count: 5 }, { category: "Pendidikan", name: "Sekolah dasar", count: 4 }, { category: "Pendidikan", name: "SLTP sederajat", count: 1 }, { category: "Kesehatan", name: "Posyandu", count: 6 }, { category: "Kesehatan", name: "Bidan", count: 1 }, { category: "Kesehatan", name: "Mantri kesehatan", count: 2 }, { category: "Keagamaan", name: "Masjid", count: 12 }, { category: "Keagamaan", name: "Musala", count: 33 }, { category: "Keagamaan", name: "Pesantren", count: 1 }, { category: "Umum", name: "Jalan", count: 9 }, { category: "Umum", name: "Jembatan", count: 6 }, { category: "Umum", name: "TPU", count: 7 }],
+  facilities: [{ category: "Pendidikan", name: "TK/PAUD", count: 5 }, { category: "Pendidikan", name: "Sekolah dasar", count: 4 }, { category: "Pendidikan", name: "SLTP sederajat", count: 1 }, { category: "Pendidikan", name: "SLTA sederajat", count: null }, { category: "Kesehatan", name: "Posyandu", count: 6 }, { category: "Kesehatan", name: "Bidan", count: 1 }, { category: "Kesehatan", name: "Mantri kesehatan", count: 2 }, { category: "Keagamaan", name: "Masjid", count: 12 }, { category: "Keagamaan", name: "Musala", count: 33 }, { category: "Keagamaan", name: "Pesantren", count: 1 }, { category: "Umum", name: "Jalan", count: 9, unit: "km" }, { category: "Umum", name: "Jembatan", count: 6 }, { category: "Umum", name: "TPU", count: 7 }, { category: "Umum", name: "Irigasi", count: null }],
   businessCounts: [{ name: "Warung", count: 91 }, { name: "Warung kelontongan", count: 8 }, { name: "Bengkel", count: 2 }, { name: "Material", count: 1 }, { name: "Home industri", count: 9 }, { name: "POM mini", count: 6 }, { name: "Fotokopi", count: 2 }, { name: "Huller/penggilingan padi", count: 4 }],
   agriculturalProducts: ["Kopi arabika", "Cabai", "Jagung"],
 };
