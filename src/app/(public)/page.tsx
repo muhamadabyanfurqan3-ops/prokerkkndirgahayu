@@ -6,11 +6,9 @@ import {
   ArrowUpRight,
   MapPin,
   Sprout,
-  Store,
   Users,
 } from "lucide-react";
 import {
-  getPublishedBusinesses,
   getPublishedDusuns,
   getPublishedFarmerGroups,
   getPublishedGalleries,
@@ -47,7 +45,6 @@ export default async function HomePage() {
     profile,
     galleries,
     potentials,
-    businesses,
     farmerGroups,
   ] = await Promise.all([
     getPublishedDusuns(),
@@ -55,7 +52,6 @@ export default async function HomePage() {
     getPublishedVillageProfile(),
     getPublishedGalleries(),
     getPublishedPotentials(),
-    getPublishedBusinesses(),
     getPublishedFarmerGroups(),
   ]);
 
@@ -72,9 +68,6 @@ export default async function HomePage() {
       : []),
     ...(farmerGroups.length
       ? [{ value: farmerGroups.length, label: "Kelompok tani", icon: Sprout }]
-      : []),
-    ...(businesses.length
-      ? [{ value: businesses.length, label: "UMKM terpublikasi", icon: Store }]
       : []),
   ].filter((item) => item.value !== 0);
 
@@ -365,81 +358,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* UMKM */}
-      <section className="bg-[#f1f2ec] py-20 sm:py-28">
-        <div className="container-page grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
-          <div>
-            <SectionLabel>Usaha masyarakat</SectionLabel>
-            <h2 className="font-heading text-4xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
-              Karya lokal, cerita yang layak dikenal.
-            </h2>
-            <p className="mt-6 max-w-md text-sm leading-7 text-[#68756c]">
-              Temukan usaha dan produk masyarakat Desa Dirgahayu yang telah
-              terdaftar dan disetujui untuk ditampilkan.
-            </p>
-            <Link
-              href="/umkm"
-              className="mt-8 inline-flex items-center gap-3 border-b border-[#315b43] pb-2 text-sm font-semibold text-[#204b34] hover:text-[#66836b]"
-            >
-              Lihat direktori UMKM <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="border-t border-[#d9e0d7]">
-            {businesses.length ? (
-              businesses.slice(0, 4).map((business, index) => (
-                <Link
-                  href={`/umkm/${business.slug}`}
-                  key={business.id}
-                  className="group flex items-center gap-4 border-b border-[#d9e0d7] py-5 sm:gap-6"
-                >
-                  <span className="font-heading w-7 shrink-0 text-xs text-[#9aa69a]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="relative size-16 shrink-0 overflow-hidden bg-[#dce5d8] sm:size-20">
-                    {business.photoPath ? (
-                      <Image
-                        src={getPublicMediaUrl(business.photoPath)}
-                        alt={business.businessName}
-                        fill
-                        sizes="80px"
-                        className="object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center">
-                        <Store size={23} strokeWidth={1.3} className="text-[#64816a]" aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-heading truncate text-lg font-semibold tracking-[-0.03em] text-[#203c2b] sm:text-xl">
-                      {business.businessName}
-                    </h3>
-                    <p className="mt-1 text-xs text-[#788579]">
-                      {[business.category, business.dusun?.name ? `Dusun ${business.dusun.name}` : null]
-                        .filter(Boolean)
-                        .join(" · ") || "Usaha masyarakat"}
-                    </p>
-                  </div>
-                  <ArrowUpRight
-                    size={18}
-                    className="shrink-0 text-[#66836b] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-              ))
-            ) : (
-              <div className="py-8">
-                <EmptyState
-                  title="Direktori UMKM sedang disiapkan"
-                  description="Informasi usaha masyarakat akan ditampilkan setelah data dan persetujuan publikasi tersedia."
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
       {/* GOVERNMENT */}
       <section className="bg-white py-16 sm:py-20">
         <div className="container-page grid gap-8 border-y border-[#e0e6de] py-9 sm:grid-cols-[1fr_1fr] sm:items-center sm:py-12">
@@ -475,7 +393,7 @@ export default async function HomePage() {
             <div>
               <SectionLabel>Dokumentasi</SectionLabel>
               <h2 className="font-heading text-4xl font-semibold tracking-[-0.055em] text-[#1b3025] sm:text-5xl">
-                Potret kehidupan Dirgahayu.
+                Galeri Desa Dirgahayu.
               </h2>
             </div>
             <Link

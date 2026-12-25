@@ -52,7 +52,7 @@ function createDusunGallery(slug: string, dusunName: string, filenames: string[]
 
 const farmerLeaders: [string, string, string][] = [
   ["Pak Misbah", "Palumbungan", "palumbungan"], ["Pak Ujang", "Trowek", "trowek"],
-  ["Pak Itang", "Cilongkeang", "cilongkeang"], ["Ibu Edah", "Cijotang", "cijontang"],
+  ["Pak Itang", "Cilongkeang", "cilongkeang"], ["Mak Edah", "Cijotang", "cijontang"],
   ["Pak Enjang", "Gebrong", "gebrong"], ["Pak Ana", "Cipeusing", "cipeusing"],
 ];
 
@@ -64,20 +64,21 @@ const officials: Official[] = [
 ];
 
 const dusunDetails: Record<string, DusunDetail> = {
-  palumbungan: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-palumbungan.jpeg", punduhSince: 2018, featuredCrops: [], neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: createDusunGallery("palumbungan", "Palumbungan", ["ppalumbungan (1).jpg", "ppalumbungan (2).jpg", "ppalumbungan (3).jpg", "ppalumbungan (4).jpg"]) },
+  palumbungan: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-palumbungan.jpeg", punduhSince: 2018, featuredCrops: ["Jagung", "Kacang Tanah", "Singkong"], neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: createDusunGallery("palumbungan", "Palumbungan", ["ppalumbungan (1).jpg", "ppalumbungan (2).jpg", "ppalumbungan (3).jpg", "ppalumbungan (4).jpg"]) },
   trowek: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-trowek.jpeg", punduhSince: 2017, featuredCrops: ["Padi", "Jagung"], neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: createDusunGallery("trowek", "Trowek", ["ptrowek (1).jpg", "ptrowek (2).jpg", "ptrowek (3).jpg", "ptrowek (4).jpg"]) },
-  gebrong: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Padi", "Jagung", "Kopi", "Kapol"], neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: createDusunGallery("gebrong", "Gekbrong", ["pgekbrong (1).jpg", "pgekbrong (2).jpg", "pgekbrong (3).jpg", "pgekbrong (4).jpg"]) },
-  cijontang: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: createDusunGallery("cijontang", "Cijotang", ["pcijotang1.jpg", "pcijotang2.jpg", "pcijotang3.jpg"]) },
+  gebrong: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-gebrong.png", punduhSince: 2017, featuredCrops: ["Padi", "Jagung", "Kopi", "Kapol"], neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: createDusunGallery("gebrong", "Gekbrong", ["pgekbrong (1).jpg", "pgekbrong (2).jpg", "pgekbrong (3).jpg", "pgekbrong (4).jpg"]) },
+  cijontang: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-cijotang.png", punduhSince: 2014, featuredCrops: ["Kopi arabika", "Sayuran cabe"], neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: createDusunGallery("cijontang", "Cijotang", ["pcijotang1.jpg", "pcijotang2.jpg", "pcijotang3.jpg"]) },
   cipeusing: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Jagung pipil", "Jagung hibrida kering"], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
-  cilongkeang: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-cilongkeang.jpeg", punduhSince: 2017, featuredCrops: [], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: createDusunGallery("cilongkeang", "Cilongkeang", ["pcilongkeang1.jpg", "pcilongkeang2.jpg", "pcilongkeang3.jpg"]) },
+  cilongkeang: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-cilongkeang.jpeg", punduhSince: 2017, featuredCrops: ["Cabai"], neighborhoods: [{ rw: "011", rts: ["001", "002", "003"] }, { rw: "012", rts: ["004", "005"] }], gallery: createDusunGallery("cilongkeang", "Cilongkeang", ["pcilongkeang1.jpg", "pcilongkeang2.jpg", "pcilongkeang3.jpg"]) },
 };
 
 const agricultureGallery: AgricultureGalleryPhoto[] = [
   { id: "kp-palumbungan-1", imagePath: "/images/potensi/ketua-tani-palumbungan.jpeg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Palumbungan", caption: "Bersama Pak Hendi, Ketua Kelompok Tani Dusun Palumbungan.", dusun: "Palumbungan" },
+  { id: "kp-trowek-1", imagePath: "/images/potensi/ketua-tani-trowek.jpeg", altText: "Kelompok KKN 76 bersama Ketua Kelompok Tani Dusun Trowek", caption: "Bersama Pak Ujang, Ketua Kelompok Tani Dusun Trowek.", dusun: "Trowek" },
   { id: "kp-cilongkeang-1", imagePath: "/images/potensi/ketua-tani-cilongkeang.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cilongkeang", caption: "Bersama Pak Itang, Ketua Kelompok Tani Dusun Cilongkeang.", dusun: "Cilongkeang" },
   { id: "kp-gebrong-1", imagePath: "/images/potensi/ketua-tani-gebrong.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Gekbrong", caption: "Bersama Pak Enjang, Ketua Kelompok Tani Dusun Gekbrong.", dusun: "Gekbrong" },
   { id: "kp-cipeusing-1", imagePath: "/images/potensi/ketua-tani-cipeusing.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cipeusing", caption: "Bersama Pak Ana, Ketua Kelompok Tani Dusun Cipeusing.", dusun: "Cipeusing" },
-  { id: "kp-cijotang-1", imagePath: "/images/potensi/ketua-tani-cijotang.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cijotang", caption: "Bersama Ibu Edah, Ketua Kelompok Tani Dusun Cijotang.", dusun: "Cijotang" },
+  { id: "kp-cijotang-1", imagePath: "/images/potensi/ketua-tani-cijotang.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cijotang", caption: "Bersama Mak Edah, Ketua Kelompok Tani Dusun Cijotang.", dusun: "Cijotang" },
 ];
 
 export async function getPublishedDusuns() { return dusuns.map(({ slug, name, punduh }) => ({ slug, name: `Dusun ${name}`, punduh, featuredCrops: dusunDetails[slug].featuredCrops })); }
@@ -106,7 +107,7 @@ const villageProfile: Profile = {
   officeHours: "Senin–Kamis 07.45–14.30, Jumat 07.45–13.00, Sabtu 07.45–14.30, Minggu 09.00–17.00",
   mapUrl: "https://maps.app.goo.gl/oFpwYdfeFKYDTKuV7",
   populationMale: 2648, populationFemale: 2520, populationDate: "Januari 2025",
-  rwTotal: 12, rtTotal: 30,
+  rwTotal: 12, rtTotal: 28,
   altitudeMeters: 634, averageTemperatureC: 22,
   distancesKm: [{ label: "Ibukota negara", value: 500 }, { label: "Ibukota provinsi", value: 76.7 }, { label: "Ibukota kabupaten", value: 32 }, { label: "Ibukota kecamatan", value: 3 }, { label: "Pasar terdekat", value: 7 }],
   landUse: [{ name: "Sawah", hectares: 274.8 }, { name: "Pertanian kering", hectares: 337.2 }, { name: "Permukiman dan perkantoran", hectares: 34 }, { name: "Fasilitas umum", hectares: 4 }],
@@ -114,7 +115,7 @@ const villageProfile: Profile = {
   occupationCounts: [{ name: "PNS/TNI/Polri", count: 15 }, { name: "Karyawan", count: 75 }, { name: "Buruh", count: 881 }, { name: "Petani/pekebun", count: 727 }, { name: "Peternakan", count: 54 }, { name: "Wiraswasta", count: 457 }, { name: "Pelajar/mahasiswa", count: 1510 }, { name: "Belum bekerja", count: 1449 }],
   facilities: [{ category: "Pendidikan", name: "TK/PAUD", count: 5 }, { category: "Pendidikan", name: "Sekolah dasar", count: 4 }, { category: "Pendidikan", name: "SLTP sederajat", count: 1 }, { category: "Kesehatan", name: "Posyandu", count: 6 }, { category: "Kesehatan", name: "Bidan", count: 1 }, { category: "Kesehatan", name: "Mantri kesehatan", count: 2 }, { category: "Keagamaan", name: "Masjid", count: 12 }, { category: "Keagamaan", name: "Musala", count: 33 }, { category: "Keagamaan", name: "Pesantren", count: 1 }, { category: "Umum", name: "Jalan", count: 9 }, { category: "Umum", name: "Jembatan", count: 6 }, { category: "Umum", name: "TPU", count: 7 }],
   businessCounts: [{ name: "Warung", count: 91 }, { name: "Warung kelontongan", count: 8 }, { name: "Bengkel", count: 2 }, { name: "Material", count: 1 }, { name: "Home industri", count: 9 }, { name: "POM mini", count: 6 }, { name: "Fotokopi", count: 2 }, { name: "Huller/penggilingan padi", count: 4 }],
-  agriculturalProducts: ["Gula merah", "Beras", "Jagung", "Sayur-sayuran"],
+  agriculturalProducts: ["Kopi arabika", "Cabai", "Jagung"],
 };
 
 export async function getPublishedVillageProfile(): Promise<Profile> { return villageProfile; }
@@ -122,7 +123,20 @@ export async function getPublishedNews(_limit?: number): Promise<{ slug: string;
 export async function getPublishedNewsArticle(_slug: string): Promise<null> { return null; }
 export async function getPublishedAnnouncements(_limit?: number): Promise<{ slug: string; title: string; summary: string | null; publishedAt: Date }[]> { return []; }
 export async function getPublishedAnnouncement(_slug: string): Promise<null> { return null; }
-export async function getPublishedPotentials(): Promise<Potential[]> { return villageProfile.agriculturalProducts.map((title, index) => ({ id: `hasil-${index}`, title, category: "Hasil pertanian", description: null, imagePath: null })); }
+const potentialImages: Record<string, string> = {
+  "Kopi arabika": "/images/potensi/kopi-arabika.jpeg",
+  Cabai: "/images/potensi/cabai.png",
+  Jagung: "/images/potensi/jagung.jpeg",
+};
+export async function getPublishedPotentials(): Promise<Potential[]> {
+  return villageProfile.agriculturalProducts.map((title, index) => ({
+    id: `hasil-${index}`,
+    title,
+    category: "Hasil pertanian",
+    description: null,
+    imagePath: potentialImages[title] ?? null,
+  }));
+}
 export async function getPublishedAgricultureGallery(): Promise<AgricultureGalleryPhoto[]> { return agricultureGallery; }
 export async function getPublishedServices(): Promise<never[]> { return []; }
 export async function getPublishedGalleries(): Promise<Gallery[]> { return []; }

@@ -7,7 +7,6 @@ const navLinks = [
   { label: "Profil Desa", href: "/profil" },
   { label: "Wilayah", href: "/wilayah" },
   { label: "Pertanian", href: "/pertanian" },
-  { label: "UMKM", href: "/umkm" },
   { label: "Galeri", href: "/galeri" },
   { label: "Kontak", href: "/kontak" },
 ];
@@ -140,8 +139,7 @@ export async function SiteFooter() {
       <div className="border-t border-white/15">
         <div className="container-page flex flex-col items-center justify-between gap-4 py-5 sm:flex-row">
           <p className="text-center text-xs text-white/65 sm:text-left">
-            © {new Date().getFullYear()} Pemerintah Desa Dirgahayu, Kecamatan
-            Kadipaten, Kabupaten Tasikmalaya
+            © {new Date().getFullYear()} KKN 76 Dirgahayu | Universitas SIliwangi
           </p>
           <Link
             href="/kontak"

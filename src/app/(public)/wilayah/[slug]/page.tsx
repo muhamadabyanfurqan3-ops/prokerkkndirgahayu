@@ -63,11 +63,6 @@ export default async function DusunDetailPage({ params }: DusunPageProps) {
       </section>}
 
       <section>
-        <SectionHeading eyebrow="Cerita wilayah" title="Sejarah singkat dusun" description="Catatan tentang asal-usul, perkembangan, dan ciri khas dusun." />
-        {dusun.history ? <div className="max-w-4xl rounded-2xl border border-border bg-surface p-6 text-sm leading-7 text-muted sm:p-8">{dusun.history}</div> : <EmptyState title="Sejarah dusun belum ditambahkan" description="Bagian ini siap diisi dengan sejarah singkat setelah informasi dari warga dan aparatur dusun tersedia." icon="book" />}
-      </section>
-
-      <section>
         <SectionHeading eyebrow="Pembagian lingkungan" title="RW dan RT" description={`Susunan wilayah ${name} berdasarkan data yang tersedia.`} />
         {dusun.neighborhoods.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -86,7 +81,7 @@ export default async function DusunDetailPage({ params }: DusunPageProps) {
       </section>
 
       <section>
-        <SectionHeading eyebrow="Dokumentasi" title={`Galeri ${name}`} description="Foto kegiatan, tempat, dan kehidupan masyarakat dusun." />
+        <SectionHeading eyebrow="Dokumentasi" title={`Galeri ${name}`} description="Dokumentasi Kelompok KKN 76 di dusun." />
         <DusunGalleryCarousel
           dusunName={dusun.name}
           photos={dusun.gallery.map((photo) => ({

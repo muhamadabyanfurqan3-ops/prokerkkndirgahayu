@@ -19,7 +19,7 @@ export function SiteNav() {
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
-    if (href === "/pertanian") return pathname.startsWith("/pertanian") || pathname.startsWith("/umkm");
+    if (href === "/pertanian") return pathname.startsWith("/pertanian");
     if (href === "/kontak") return pathname === "/kontak";
     if (href === "/galeri") return pathname.startsWith("/galeri");
     return pathname === href || pathname.startsWith(`${href}/`);
