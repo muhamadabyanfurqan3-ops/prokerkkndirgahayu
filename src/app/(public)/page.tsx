@@ -81,7 +81,7 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section className="relative isolate min-h-[650px] overflow-hidden bg-[#10291e] text-white sm:min-h-[720px] lg:min-h-[790px]">
+      <section className="relative isolate min-h-[520px] overflow-hidden bg-[#10291e] text-white sm:min-h-[560px] lg:min-h-[590px]">
         <Image
           src="/images/IMG_0014.JPG.jpeg"
           alt="Hamparan alam dan perbukitan di wilayah Desa Dirgahayu"
@@ -100,43 +100,45 @@ export default async function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="container-page flex min-h-[650px] flex-col justify-between pb-8 pt-24 sm:min-h-[720px] sm:pb-10 lg:min-h-[790px] lg:pt-32">
+        <div className="container-page flex min-h-[520px] flex-col justify-between pb-6 pt-16 sm:min-h-[560px] sm:pb-8 sm:pt-20 lg:min-h-[590px] lg:pt-24">
           <div className="max-w-4xl">
-            <p className="mb-7 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80 sm:text-xs">
+            <p className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80 sm:text-xs">
               <span className="h-px w-10 bg-[#d4b875]" />
               Website Resmi Desa Dirgahayu
             </p>
-            <h1 className="font-heading max-w-4xl text-[clamp(3.25rem,8vw,7.6rem)] font-semibold leading-[0.96] tracking-[-0.075em]">
+            <h1 className="font-heading max-w-4xl text-[clamp(3rem,6vw,6rem)] font-semibold leading-[0.98] tracking-[-0.075em]">
               Tumbuh bersama,
               <br />
               <span className="text-[#d7dfd1]">membangun Dirgahayu.</span>
             </h1>
-            <p className="mt-8 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
+            <p className="mt-6 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
               Mengenal lebih dekat kehidupan, pemerintahan, dan potensi Desa
               Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="#jelajahi"
-                className="inline-flex min-h-12 items-center justify-center gap-3 border border-white/25 bg-[#153f2d] px-6 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-[#20583f]"
+                className="inline-flex min-h-11 items-center justify-center gap-3 border border-white/25 bg-[#153f2d] px-6 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-[#20583f]"
               >
                 Jelajahi desa <ArrowDown size={16} aria-hidden="true" />
               </Link>
               <Link
                 href="/profil"
-                className="inline-flex min-h-12 items-center justify-center gap-3 border border-white/45 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                className="inline-flex min-h-11 items-center justify-center gap-3 border border-white/45 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
                 Kenali profil desa <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <div className="mt-20 flex flex-col gap-4 border-t border-white/30 pt-5 text-xs text-white/75 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-3 border-t border-white/30 pt-4 text-xs text-white/75 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-2">
               <MapPin size={14} className="text-[#d4b875]" aria-hidden="true" />
               Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat
             </p>
-            <p className="uppercase tracking-[0.16em]">Mengenal desa · Membangun bersama</p>
+            <p className="uppercase tracking-[0.16em]">
+              Mengenal desa · Membangun bersama
+            </p>
           </div>
         </div>
       </section>
