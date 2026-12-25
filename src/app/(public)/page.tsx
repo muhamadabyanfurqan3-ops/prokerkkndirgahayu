@@ -548,7 +548,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/kontak"
-              className="mt-7 inline-flex min-h-12 items-center gap-3 bg-[#e9eee5] px-5 text-sm font-semibold text-[#153f2d] transition-colors hover:bg-white"
+              className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-lg border border-[#e0bd61] bg-[#e0bd61] px-5 text-sm font-bold !text-[#153f2d] shadow-md transition-colors hover:border-[#f0d47e] hover:bg-[#f0d47e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Informasi kontak <ArrowUpRight size={16} aria-hidden="true" />
             </Link>

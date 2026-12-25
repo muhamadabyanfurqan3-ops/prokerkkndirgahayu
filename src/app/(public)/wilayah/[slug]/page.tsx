@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Images, MapPinned, UserRound } from "lucide-react";
+import { MapPinned, UserRound } from "lucide-react";
 import { EmptyState, PageHeader, SectionHeading } from "@/components/public/page-elements";
+import { DusunGalleryCarousel } from "@/components/public/dusun-gallery-carousel";
 import { getPublishedDusun } from "@/services/public-content";
 import { getPublicMediaUrl } from "@/lib/media-url";
 
@@ -86,11 +87,13 @@ export default async function DusunDetailPage({ params }: DusunPageProps) {
 
       <section>
         <SectionHeading eyebrow="Dokumentasi" title={`Galeri ${name}`} description="Foto kegiatan, tempat, dan kehidupan masyarakat dusun." />
-        {dusun.gallery.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {dusun.gallery.map((photo) => <figure key={photo.id} className="overflow-hidden rounded-2xl border border-border bg-surface"><div className="relative aspect-[4/3]"><Image src={getPublicMediaUrl(photo.imagePath)} alt={photo.altText} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" unoptimized /></div>{photo.caption && <figcaption className="p-4 text-sm text-muted">{photo.caption}</figcaption>}</figure>)}
-          </div>
-        ) : <EmptyState title="Galeri foto belum tersedia" description="Foto-foto dusun akan ditambahkan di sini setelah dikumpulkan dan siap ditampilkan." icon="question" />}
+        <DusunGalleryCarousel
+          dusunName={dusun.name}
+          photos={dusun.gallery.map((photo) => ({
+            ...photo,
+            imagePath: getPublicMediaUrl(photo.imagePath),
+          }))}
+        />
       </section>
     </div>
   </>;

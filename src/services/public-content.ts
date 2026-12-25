@@ -8,7 +8,7 @@ const dusuns = [
   { id: "cijontang", slug: "cijontang", name: "Cijotang", punduh: "Mak Edah" },
 ];
 
-type Official = { id: string; slug: string; fullName: string; positionTitle: string; dusun: { name: string; slug: string } | null };
+type Official = { id: string; slug: string; fullName: string; positionTitle: string; photoUrl?: string | null; dusun: { name: string; slug: string } | null };
 type Profile = {
   history: string | null; nameOrigin: string | null; vision: string | null; mission: string[];
   areaHectares: number | null; officeAddress: string | null; populationTotal: number | null;
@@ -41,6 +41,15 @@ type DusunDetail = {
   gallery: { id: string; imagePath: string; altText: string; caption: string | null }[];
 };
 
+function createDusunGallery(slug: string, dusunName: string, filenames: string[]): DusunDetail["gallery"] {
+  return filenames.map((filename, index) => ({
+    id: `${slug}-gallery-${index + 1}`,
+    imagePath: `/images/wilayah/punduh/${filename}`,
+    altText: `Dokumentasi Dusun ${dusunName}, foto ${index + 1}`,
+    caption: `Dokumentasi Dusun ${dusunName} ${index + 1}`,
+  }));
+}
+
 const farmerLeaders: [string, string, string][] = [
   ["Pak Misbah", "Palumbungan", "palumbungan"], ["Pak Ujang", "Trowek", "trowek"],
   ["Pak Itang", "Cilongkeang", "cilongkeang"], ["Ibu Edah", "Cijotang", "cijontang"],
@@ -48,24 +57,23 @@ const farmerLeaders: [string, string, string][] = [
 ];
 
 const officials: Official[] = [
-  { id: "kepala-desa", slug: "asep-budi-wahyudin", fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa", dusun: null },
+  { id: "kepala-desa", slug: "asep-budi-wahyudin", fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa", photoUrl: "/images/pejabat/asep-budi-wahyudin.jpeg", dusun: null },
   { id: "sekretaris-desa", slug: "dewi-sekretaris-desa", fullName: "Ibu Dewi", positionTitle: "Sekretaris Desa", dusun: null },
   ...farmerLeaders.map(([fullName, dusunName, slug]) => ({ id: `kt-${slug}`, slug: `ketua-kt-${slug}`, fullName, positionTitle: "Ketua Kelompok Tani", dusun: { name: dusunName, slug } })),
   ...dusuns.map((dusun) => ({ id: `punduh-${dusun.slug}`, slug: `punduh-${dusun.slug}`, fullName: dusun.punduh, positionTitle: "Punduh", dusun: { name: dusun.name, slug: dusun.slug } })),
 ];
 
 const dusunDetails: Record<string, DusunDetail> = {
-  palumbungan: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: [] },
-  trowek: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Padi", "Jagung"], neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: [] },
-  gebrong: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Padi", "Jagung", "Kopi", "Kapol"], neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: [] },
-  cijontang: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: [] },
+  palumbungan: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-palumbungan.jpeg", punduhSince: 2018, featuredCrops: [], neighborhoods: [{ rw: "001", rts: ["001", "002", "003"] }, { rw: "002", rts: ["004", "005", "006"] }], gallery: createDusunGallery("palumbungan", "Palumbungan", ["ppalumbungan (1).jpg", "ppalumbungan (2).jpg", "ppalumbungan (3).jpg", "ppalumbungan (4).jpg"]) },
+  trowek: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-trowek.jpeg", punduhSince: 2017, featuredCrops: ["Padi", "Jagung"], neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: createDusunGallery("trowek", "Trowek", ["ptrowek (1).jpg", "ptrowek (2).jpg", "ptrowek (3).jpg", "ptrowek (4).jpg"]) },
+  gebrong: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Padi", "Jagung", "Kopi", "Kapol"], neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: createDusunGallery("gebrong", "Gekbrong", ["pgekbrong (1).jpg", "pgekbrong (2).jpg", "pgekbrong (3).jpg", "pgekbrong (4).jpg"]) },
+  cijontang: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: createDusunGallery("cijontang", "Cijotang", ["pcijotang1.jpg", "pcijotang2.jpg", "pcijotang3.jpg"]) },
   cipeusing: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Jagung pipil", "Jagung hibrida kering"], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
-  cilongkeang: { history: null, punduhPhotoPath: null, punduhSince: null, featuredCrops: [], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
+  cilongkeang: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-cilongkeang.jpeg", punduhSince: 2017, featuredCrops: [], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: createDusunGallery("cilongkeang", "Cilongkeang", ["pcilongkeang1.jpg", "pcilongkeang2.jpg", "pcilongkeang3.jpg"]) },
 };
 
 const agricultureGallery: AgricultureGalleryPhoto[] = [
   { id: "kp-palumbungan-1", imagePath: "/images/potensi/ketua-tani-palumbungan.jpeg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Palumbungan", caption: "Bersama Pak Hendi, Ketua Kelompok Tani Dusun Palumbungan.", dusun: "Palumbungan" },
-  { id: "kp-trowek-1", imagePath: "/images/potensi/ketua-tani-trowek.jpeg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Trowek", caption: "Bersama Pak Ujang, Ketua Kelompok Tani Dusun Trowek.", dusun: "Trowek" },
   { id: "kp-cilongkeang-1", imagePath: "/images/potensi/ketua-tani-cilongkeang.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cilongkeang", caption: "Bersama Pak Itang, Ketua Kelompok Tani Dusun Cilongkeang.", dusun: "Cilongkeang" },
   { id: "kp-gebrong-1", imagePath: "/images/potensi/ketua-tani-gebrong.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Gekbrong", caption: "Bersama Pak Enjang, Ketua Kelompok Tani Dusun Gekbrong.", dusun: "Gekbrong" },
   { id: "kp-cipeusing-1", imagePath: "/images/potensi/ketua-tani-cipeusing.jpg", altText: "Pertemuan dengan Ketua Kelompok Tani Dusun Cipeusing", caption: "Bersama Pak Ana, Ketua Kelompok Tani Dusun Cipeusing.", dusun: "Cipeusing" },
