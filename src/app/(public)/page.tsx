@@ -18,6 +18,7 @@ import {
 } from "@/services/public-content";
 import { getPublicMediaUrl } from "@/lib/media-url";
 import { EmptyState } from "@/components/public/page-elements";
+import { HomeGalleryCarousel } from "@/components/public/home-gallery-carousel";
 
 export const metadata: Metadata = {
   title: "Beranda",
@@ -404,36 +405,15 @@ export default async function HomePage() {
             </Link>
           </div>
           {galleries.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {galleries.slice(0, 3).map((item, index) => (
-                <figure
-                  key={item.id}
-                  className={`group relative overflow-hidden bg-[#dce5d8] ${
-                    index === 0 ? "sm:row-span-2 sm:min-h-[440px]" : "min-h-52"
-                  }`}
-                >
-                  <div className={`relative ${index === 0 ? "h-full min-h-[440px]" : "aspect-[5/3]"}`}>
-                    <Image
-                      src={getPublicMediaUrl(item.imagePath)}
-                      alt={item.altText}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                      unoptimized
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#10291e]/65 via-transparent to-transparent" />
-                    <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <p className="font-heading text-lg font-semibold">{item.title}</p>
-                      {item.description && (
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-white/75">
-                          {item.description}
-                        </p>
-                      )}
-                    </figcaption>
-                  </div>
-                </figure>
-              ))}
-            </div>
+            <HomeGalleryCarousel
+              items={galleries.map((item) => ({
+                id: item.id,
+                imageUrl: getPublicMediaUrl(item.imagePath),
+                altText: item.altText,
+                title: item.title,
+                description: item.description,
+              }))}
+            />
           ) : (
             <EmptyState
               title="Galeri sedang disiapkan"

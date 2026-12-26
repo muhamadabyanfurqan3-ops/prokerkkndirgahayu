@@ -59,7 +59,7 @@ const farmerLeaders: [string, string, string][] = [
 
 const officials: Official[] = [
   { id: "kepala-desa", slug: "asep-budi-wahyudin", fullName: "Asep Budi Wahyudin", positionTitle: "Kepala Desa", photoUrl: "/images/pejabat/asep-budi-wahyudin.jpeg", dusun: null },
-  { id: "sekretaris-desa", slug: "dewi-sekretaris-desa", fullName: "Ibu Dewi", positionTitle: "Sekretaris Desa", dusun: null },
+  { id: "sekretaris-desa", slug: "dewi-sekretaris-desa", fullName: "Dewi Rosmawati", positionTitle: "Sekretaris Desa", dusun: null },
   ...farmerLeaders.map(([fullName, dusunName, slug]) => ({ id: `kt-${slug}`, slug: `ketua-kt-${slug}`, fullName, positionTitle: "Ketua Kelompok Tani", dusun: { name: dusunName, slug } })),
   ...dusuns.map((dusun) => ({ id: `punduh-${dusun.slug}`, slug: `punduh-${dusun.slug}`, fullName: dusun.punduh, positionTitle: "Punduh", dusun: { name: dusun.name, slug: dusun.slug } })),
 ];
