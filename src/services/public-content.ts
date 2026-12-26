@@ -69,7 +69,7 @@ const dusunDetails: Record<string, DusunDetail> = {
   trowek: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-trowek.jpeg", punduhSince: 2017, featuredCrops: ["Padi", "Jagung"], neighborhoods: [{ rw: "003", rts: ["001", "002", "003"] }, { rw: "004", rts: ["004", "005", "006"] }], gallery: createDusunGallery("trowek", "Trowek", ["ptrowek (1).jpg", "ptrowek (2).jpg", "ptrowek (3).jpg", "ptrowek (4).jpg"]) },
   gebrong: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-gebrong.png", punduhSince: 2017, featuredCrops: ["Padi", "Jagung", "Kopi", "Kapol"], neighborhoods: [{ rw: "005", rts: ["001", "002"] }, { rw: "006", rts: ["003", "004"] }], gallery: createDusunGallery("gebrong", "Gekbrong", ["pgekbrong (1).jpg", "pgekbrong (2).jpg", "pgekbrong (3).jpg", "pgekbrong (4).jpg"]) },
   cijontang: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-cijotang.png", punduhSince: 2014, featuredCrops: ["Kopi arabika", "Sayuran cabe"], neighborhoods: [{ rw: "007", rts: ["001", "002"] }, { rw: "008", rts: ["003", "004"] }], gallery: createDusunGallery("cijontang", "Cijotang", ["pcijotang1.jpg", "pcijotang2.jpg", "pcijotang3.jpg"]) },
-  cipeusing: { history: null, punduhPhotoPath: null, punduhSince: 2017, featuredCrops: ["Jagung pipil", "Jagung hibrida kering"], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: [] },
+  cipeusing: { history: null, punduhPhotoPath: "/images/wilayah/punduh/pcipeusing1.JPG", punduhSince: 2017, featuredCrops: ["Jagung pipil", "Jagung hibrida kering"], neighborhoods: [{ rw: "009", rts: ["001", "002", "003"] }, { rw: "010", rts: ["004", "005"] }], gallery: createDusunGallery("cipeusing", "Cipeusing", ["pcipeusing (1).JPG", "pcipeusing (2).JPG"]) },
   cilongkeang: { history: null, punduhPhotoPath: "/images/wilayah/punduh/punduh-cilongkeang.jpeg", punduhSince: 2017, featuredCrops: ["Cabai"], neighborhoods: [{ rw: "011", rts: ["001", "002", "003"] }, { rw: "012", rts: ["004", "005"] }], gallery: createDusunGallery("cilongkeang", "Cilongkeang", ["pcilongkeang1.jpg", "pcilongkeang2.jpg", "pcilongkeang3.jpg"]) },
 };
 
@@ -150,7 +150,15 @@ export async function getPublishedPotentials(): Promise<Potential[]> {
 }
 export async function getPublishedAgricultureGallery(): Promise<AgricultureGalleryPhoto[]> { return agricultureGallery; }
 export async function getPublishedServices(): Promise<never[]> { return []; }
-export async function getPublishedGalleries(): Promise<Gallery[]> { return []; }
+const homeGallery: Gallery[] = [
+  { id: "desa-lanskap", imagePath: "/images/galeri/IMG_0014.jpeg", altText: "Hamparan sawah dan perbukitan di Desa Dirgahayu", category: "Suasana desa", title: "Lanskap Desa Dirgahayu", description: null },
+  { id: "dokumentasi-0206", imagePath: "/images/galeri/IMG_0206.jpg", altText: "Dokumentasi kegiatan masyarakat Desa Dirgahayu", category: "Kegiatan desa", title: "Kegiatan masyarakat", description: null },
+  { id: "dokumentasi-0209", imagePath: "/images/galeri/IMG_0209.jpg", altText: "Dokumentasi kegiatan di Desa Dirgahayu", category: "Kegiatan desa", title: "Kegiatan Desa Dirgahayu", description: null },
+  { id: "dokumentasi-0631", imagePath: "/images/galeri/IMG_0631.jpg", altText: "Warga mengikuti kegiatan bersama di Desa Dirgahayu", category: "Kegiatan desa", title: "Belajar dan berkegiatan bersama", description: null },
+  { id: "dokumentasi-0820", imagePath: "/images/galeri/IMG_0820.jpg", altText: "Dokumentasi suasana dan kegiatan Desa Dirgahayu", category: "Kegiatan desa", title: "Dokumentasi desa", description: null },
+  { id: "dokumentasi-8221", imagePath: "/images/galeri/IMG_8221.jpg", altText: "Dokumentasi kegiatan masyarakat di Desa Dirgahayu", category: "Kegiatan desa", title: "Kebersamaan warga", description: null },
+];
+export async function getPublishedGalleries(): Promise<Gallery[]> { return homeGallery; }
 export async function getPublishedBusinesses(): Promise<Business[]> { return []; }
 export async function getPublishedBusiness(_slug: string): Promise<Business | null> { return null; }
 export async function getPublishedCommodities(): Promise<Commodity[]> { return []; }

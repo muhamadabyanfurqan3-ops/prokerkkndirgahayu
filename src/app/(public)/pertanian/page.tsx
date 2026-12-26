@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Sprout, Users } from "lucide-react";
 import { PageHeader, SectionHeading, EmptyState } from "@/components/public/page-elements";
-import { HomeGalleryCarousel } from "@/components/public/home-gallery-carousel";
-import { getPublishedDusuns, getPublishedOfficials, getPublishedPotentials } from "@/services/public-content";
+import { getPublishedAgricultureGallery, getPublishedDusuns, getPublishedOfficials, getPublishedPotentials } from "@/services/public-content";
 
 export const metadata: Metadata = { title: "Potensi Desa", description: "Informasi pertanian dan potensi kelompok tani Desa Dirgahayu." };
 export default async function PertanianPage() {
-  const [potentials, dusuns, officials] = await Promise.all([
+  const [potentials, dusuns, officials, gallery] = await Promise.all([
     getPublishedPotentials(),
     getPublishedDusuns(),
     getPublishedOfficials(),
+    getPublishedAgricultureGallery(),
   ]);
   const groupLeaders = officials.filter((official) => official.positionTitle === "Ketua Kelompok Tani" && official.dusun);
   return (
@@ -23,15 +24,7 @@ export default async function PertanianPage() {
 
         <section className="mb-16">
           <SectionHeading eyebrow="Dokumentasi" title="Galeri pertanian dan kelompok tani" description="Dokumentasi Kelompok KKN 76 dengan ketua kelompok tani." />
-          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:thin]" aria-label="Tempat foto galeri pertanian dan kelompok tani">
-            {[1, 2, 3, 4].map((slot) => (
-              <div key={slot} className="flex aspect-[16/10] min-w-[72%] snap-start flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#b8c9b9] bg-[#e8ede4] px-5 text-center text-[#718076] sm:min-w-[calc(40%-0.6rem)] lg:min-w-[calc(25%-0.75rem)]">
-                <span className="flex size-11 items-center justify-center rounded-full border border-[#b8c9b9] text-sm font-semibold text-[#54775b]">{String(slot).padStart(2, "0")}</span>
-                <p className="text-sm font-medium">Tempat foto dokumentasi</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-[#718076]">Ruang galeri sudah disiapkan. Foto dan keterangan dapat ditambahkan setelah dokumentasi tersedia.</p>
+          {gallery.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{gallery.map((photo) => <figure key={photo.id} tabIndex={0} className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#dce5d8] outline-none focus-visible:ring-4 focus-visible:ring-accent"><Image src={photo.imagePath} alt={photo.altText} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105 group-focus:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#10291e]/90 via-[#10291e]/15 to-transparent opacity-75 transition-opacity group-hover:opacity-100 group-focus:opacity-100" /><figcaption className="absolute inset-x-0 bottom-0 translate-y-2 p-5 text-white opacity-90 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100"><span className="mb-2 inline-flex rounded-full bg-white/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">Dusun {photo.dusun}</span><p className="text-sm font-semibold leading-6">{photo.caption}</p></figcaption></figure>)}</div> : <EmptyState title="Foto potensi desa belum ditambahkan" description="Galeri siap menampilkan foto pertanian dan kegiatan kelompok tani setelah dokumentasinya tersedia." icon="question" />}
         </section>
 
         <section className="mb-16">
