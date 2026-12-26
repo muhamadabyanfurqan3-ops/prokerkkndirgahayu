@@ -1,5 +1,11 @@
+
 import Link from "next/link";
-import { Headphones, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  Headphones,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { VillageBrand } from "@/components/brand/village-brand";
 import { getPublishedVillageProfile } from "@/services/public-content";
 
@@ -24,69 +30,80 @@ export async function SiteFooter() {
   const whatsappDigits = profile?.officialWhatsapp?.replace(/[^\d]/g, "");
 
   return (
-    <footer className="bg-primary text-white">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-2 md:py-14 lg:grid-cols-[1.4fr_1fr_0.8fr_1fr]">
-        {/* Kolom 1: Logo & Alamat */}
-        <div>
+    <footer className="w-full min-w-0 overflow-x-clip bg-primary text-white">
+      <div className="container-page grid w-full min-w-0 grid-cols-1 gap-8 py-9 sm:grid-cols-2 sm:gap-10 sm:py-11 lg:grid-cols-[1.4fr_1fr_0.8fr_1fr] lg:gap-8 lg:py-14">
+
+        {/* Logo dan Alamat */}
+        <div className="min-w-0">
           <VillageBrand inverse />
-          <p className="mt-5 flex max-w-sm items-start gap-2 text-sm leading-6 text-white/80">
+
+          <p className="mt-4 flex min-w-0 max-w-sm items-start gap-2 text-sm leading-6 text-white/80">
             <MapPin
               size={17}
               className="mt-1 shrink-0 text-accent"
               aria-hidden="true"
             />
-            <span>
+            <span className="min-w-0 break-words">
               {profile?.officeAddress ??
                 "Desa Dirgahayu, Kecamatan Kadipaten, Kabupaten Tasikmalaya, Jawa Barat"}
             </span>
           </p>
         </div>
 
-        {/* Kolom 2: Hubungi Kami */}
-        <div>
-          <h2 className="font-heading text-sm font-semibold text-white">
+        {/* Hubungi Kami */}
+        <div className="min-w-0">
+          <h2 className="font-heading text-base font-semibold text-white">
             Hubungi Kami
           </h2>
-          <ul className="mt-4 space-y-3 text-sm text-white/80">
+
+          <ul className="mt-3 space-y-3 text-sm text-white/80">
             {profile?.officePhone && (
               <li>
                 <a
                   href={`tel:${profile.officePhone.replace(/[^+\d]/g, "")}`}
-                  className="inline-flex items-center gap-2 !text-white/80 transition-colors hover:!text-[#e0bd61]"
+                  className="flex min-w-0 items-start gap-2 break-words !text-white/80 transition-colors hover:!text-[#e0bd61]"
                 >
                   <Phone
                     size={15}
-                    className="shrink-0 text-accent"
+                    className="mt-1 shrink-0 text-accent"
                     aria-hidden="true"
                   />
-                  <span>{profile.officePhone}</span>
+                  <span className="min-w-0 break-all">
+                    {profile.officePhone}
+                  </span>
                 </a>
               </li>
             )}
+
             {profile?.officialWhatsapp && (
               <li>
                 <a
                   href={
-                    whatsappDigits ? `https://wa.me/${whatsappDigits}` : "/kontak"
+                    whatsappDigits
+                      ? `https://wa.me/${whatsappDigits}`
+                      : "/kontak"
                   }
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 !text-white/80 transition-colors hover:!text-[#e0bd61]"
+                  className="flex min-w-0 items-start gap-2 !text-white/80 transition-colors hover:!text-[#e0bd61]"
                 >
                   <MessageCircle
                     size={15}
-                    className="shrink-0 text-accent"
+                    className="mt-1 shrink-0 text-accent"
                     aria-hidden="true"
                   />
-                  <span>WhatsApp: {profile.officialWhatsapp}</span>
+                  <span className="min-w-0 break-words">
+                    WhatsApp: {profile.officialWhatsapp}
+                  </span>
                 </a>
               </li>
             )}
+
             {!profile?.officePhone && !profile?.officialWhatsapp && (
               <li>
                 <Link
                   href="/kontak"
-                  className="!text-white/80 underline decoration-white/35 underline-offset-4 transition-colors hover:!text-[#e0bd61]"
+                  className="!text-white/80 underline decoration-white/35 underline-offset-4 hover:!text-[#e0bd61]"
                 >
                   Lihat halaman kontak
                 </Link>
@@ -95,17 +112,18 @@ export async function SiteFooter() {
           </ul>
         </div>
 
-        {/* Kolom 3: Navigasi */}
-        <div>
-          <h2 className="font-heading text-sm font-semibold text-white">
+        {/* Navigasi */}
+        <div className="min-w-0">
+          <h2 className="font-heading text-base font-semibold text-white">
             Navigasi
           </h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
+
+          <ul className="mt-3 space-y-2.5 text-sm">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="!text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:!text-[#e0bd61] hover:decoration-[#e0bd61]"
+                  className="!text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:!text-[#e0bd61]"
                 >
                   {link.label}
                 </Link>
@@ -114,19 +132,20 @@ export async function SiteFooter() {
           </ul>
         </div>
 
-        {/* Kolom 4: Jelajahi */}
-        <div>
-          <h2 className="font-heading text-sm font-semibold text-white">
+        {/* Jelajahi */}
+        <div className="min-w-0">
+          <h2 className="font-heading text-base font-semibold text-white">
             Jelajahi
           </h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
+
+          <ul className="mt-3 space-y-2.5 text-sm">
             {exploreLinks.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="!text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:!text-[#e0bd61] hover:decoration-[#e0bd61]"
+                  className="break-words !text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:!text-[#e0bd61]"
                 >
                   {link.label}
                 </a>
@@ -136,14 +155,16 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-white/15">
-        <div className="container-page flex flex-col items-center justify-between gap-4 py-5 sm:flex-row">
-          <p className="text-center text-xs text-white/65 sm:text-left">
-            © {new Date().getFullYear()} KKN 76 Dirgahayu | Universitas SIliwangi
+      {/* Copyright */}
+      <div className="w-full border-t border-white/15">
+        <div className="container-page flex w-full min-w-0 flex-col items-center justify-between gap-4 py-5 sm:flex-row">
+          <p className="text-center text-xs leading-5 text-white/65 sm:text-left">
+            © {new Date().getFullYear()} KKN 76 Dirgahayu | Universitas Siliwangi
           </p>
+
           <Link
             href="/kontak"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#e0bd61] bg-[#e0bd61] px-4 py-2 text-xs font-bold !text-[#153f2d] shadow-sm transition-colors hover:border-[#f0d47e] hover:bg-[#f0d47e]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#e0bd61] bg-[#e0bd61] px-4 py-2.5 text-xs font-bold !text-[#153f2d] shadow-sm transition-colors hover:border-[#f0d47e] hover:bg-[#f0d47e]"
           >
             <Headphones size={15} aria-hidden="true" />
             <span>Pengaduan</span>
