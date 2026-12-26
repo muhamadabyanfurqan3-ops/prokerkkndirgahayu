@@ -2,8 +2,8 @@
 const dusuns = [
   { id: "palumbungan", slug: "palumbungan", name: "Palumbungan", punduh: "Pak Hendi" },
   { id: "gebrong", slug: "gebrong", name: "Gekbrong", punduh: "Ai Nining" },
-  { id: "cilongkeang", slug: "cilongkeang", name: "Cilongkeang", punduh: "Yaya Rohana" },
-  { id: "trowek", slug: "trowek", name: "Trowek", punduh: "Deni" },
+  { id: "cilongkeang", slug: "cilongkeang", name: "Cilongkeang", punduh: "Pak Yaya Rohana" },
+  { id: "trowek", slug: "trowek", name: "Trowek", punduh: " Pak Deni" },
   { id: "cipeusing", slug: "cipeusing", name: "Cipeusing", punduh: "Bu Risma" },
   { id: "cijontang", slug: "cijontang", name: "Cijotang", punduh: "Mak Edah" },
 ];
